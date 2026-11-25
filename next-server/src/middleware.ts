@@ -15,7 +15,7 @@ export const config = {
     "/conversations",
     "/conversations/:path*",
     "/profile",
-    "/fragrance/create",
-    "/fragrance/:id/edit",
+    "/perfume/create",
+    "/perfume/:id/edit",
   ],
 };

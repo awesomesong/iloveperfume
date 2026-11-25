@@ -23,11 +23,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     return {
       title: `${fragrance.brand} · ${fragrance.name}`,
       description,
-      alternates: { canonical: `${base}/fragrance/${id}` },
+      alternates: { canonical: `${base}/perfume/${id}` },
       openGraph: {
         title: `${fragrance.brand} · ${fragrance.name}`,
         description,
-        url: `${base}/fragrance/${id}`,
+        url: `${base}/perfume/${id}`,
         type: 'article',
         images: [{ url: imageUrl, width: 1200, height: 630 }],
       },
@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     openGraph: {
       title: 'Fragrance',
       description: '향수 상세',
-      url: `${base}/fragrance/${id}`,
+      url: `${base}/perfume/${id}`,
       type: 'article',
       images: [{ url: '/image/metadata/main_web.png', width: 1200, height: 630 }],
     },

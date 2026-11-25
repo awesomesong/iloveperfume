@@ -5,7 +5,7 @@ export const fragranceListKey = ["fragrances"];
 /** 출처별 목록 키의 공통 접두어 — 등록·수정 뒤 한 번에 무효화할 때 쓴다 */
 const fragranceSourceListKey = [...fragranceListKey, "source"];
 /**
- * /fragrance 목록 탭별 키. "ALL"은 홈 갤러리와 같은 키(fragranceListKey)를 써서 캐시를 공유한다.
+ * /perfume 목록 탭별 키. "ALL"은 홈 갤러리와 같은 키(fragranceListKey)를 써서 캐시를 공유한다.
  * 출처별 키는 fragranceListKey로 시작하므로 removeQueries({ queryKey: fragranceListKey })에 함께 지워진다.
  */
 export const fragranceListKeyBySource = (filter: FragranceListFilter) =>

@@ -590,7 +590,7 @@ h6 {
   color: var(--color-accent-light);
 }
 
-/* ===== 향수 목록 (/fragrance) — 머리는 뉴스 목록 공통 요소 재사용, 그리드만 전용 ===== */
+/* ===== 향수 목록 (/perfume) — 머리는 뉴스 목록 공통 요소 재사용, 그리드만 전용 ===== */
 .fragrance-list-page {
   width: 100%;
   max-width: 1440px;

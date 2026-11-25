@@ -7,8 +7,8 @@ const useRouteNav = () => {
     const routerNav = useMemo(() => [
         {
             label: 'Perfume',
-            href: '/fragrance',
-            active: pathname?.startsWith('/fragrance')
+            href: '/perfume',
+            active: pathname?.startsWith('/perfume')
         },
         {
             label: 'Chat',

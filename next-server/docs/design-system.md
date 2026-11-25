@@ -213,7 +213,7 @@ ghost hover 보더: 라이트 rgba(60,58,52,0.90)  /  다크 rgba(200,195,188,0.
 라우트 액션(목록·수정·삭제 등) 전용 CSS 클래스. `Button` 컴포넌트가 아님.
 
 ```tsx
-<Link href="/fragrance/create" className="action-btn">
+<Link href="/perfume/create" className="action-btn">
   향수 등록하기
   <HiArrowRight className="size-3.5 shrink-0" aria-hidden />
 </Link>
@@ -461,7 +461,7 @@ function contrast(hex1, hex2) {
 
 ---
 
-## 6-2. 향수 목록 패턴 (`/fragrance`)
+## 6-2. 향수 목록 패턴 (`/perfume`)
 
 > 머리와 탭은 뉴스 목록의 공통 요소(`PageIntro`, `TextTabs`, `.meta-line`)를 그대로 쓰고, 본문만 카드 그리드다.
 > 새 색·새 카드 스타일은 없다 — 카드는 7절 카드 토큰(`.product-fragrance-card`)을 재사용한다.

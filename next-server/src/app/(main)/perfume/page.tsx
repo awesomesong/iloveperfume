@@ -8,11 +8,11 @@ const description = '브랜드 공식 사이트에서 모은 신제품과 회원
 export const metadata: Metadata = {
     title,
     description,
-    alternates: { canonical: 'https://iloveperfume.co.kr/fragrance' },
+    alternates: { canonical: 'https://iloveperfume.co.kr/perfume' },
     openGraph: {
         title,
         description,
-        url: 'https://iloveperfume.co.kr/fragrance',
+        url: 'https://iloveperfume.co.kr/perfume',
         type: 'website',
         images: [{ url: '/image/metadata/main_web.png', width: 1200, height: 630 }],
     },

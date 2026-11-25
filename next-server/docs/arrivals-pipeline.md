@@ -1,7 +1,7 @@
 # 향수 신제품 수집 파이프라인
 
 브랜드 공식 사이트에 새로 올라온 향수를 스케줄러가 수집해 `Fragrance`에 등록한다(`source = AI_AGENT`).
-사용자가 직접 등록하는 흐름(`/fragrance/create`, `source = USER`)과 같은 테이블을 쓰고, 수집분은 `/api/cron/perfume-arrivals`만 생성한다.
+사용자가 직접 등록하는 흐름(`/perfume/create`, `source = USER`)과 같은 테이블을 쓰고, 수집분은 `/api/cron/perfume-arrivals`만 생성한다.
 **수집 대상 브랜드는 사람이 등록하지 않는다.** 파이프라인이 국내 판매처에서 브랜드를 찾고, 공식 사이트를 찾고, 읽을 수 있는지 판정해 스스로 켜고 끈다(아래 "수집 대상 자동 관리").
 
 ## 흐름

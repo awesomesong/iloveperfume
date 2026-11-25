@@ -22,6 +22,9 @@ const nextConfig = {
             // 향수 뉴스 경로 변경(/notice → /news) — 기존 링크·검색 결과 유지용
             { source: '/notice', destination: '/news', permanent: true },
             { source: '/notice/:id', destination: '/news/:id', permanent: true },
+            // 향수 컬렉션 경로 변경(/fragrance → /perfume) — 기존 링크·검색 결과 유지용
+            { source: '/fragrance', destination: '/perfume', permanent: true },
+            { source: '/fragrance/:path*', destination: '/perfume/:path*', permanent: true },
         ];
     },
     async headers() {

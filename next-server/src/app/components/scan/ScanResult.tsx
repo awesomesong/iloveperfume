@@ -100,7 +100,7 @@ export default function ScanResult({ data, ownership, isLoggedIn }: Props) {
         {/* 이미지 아래 액션 버튼 */}
         <div className="mt-4 flex flex-row gap-3 w-full">
           {matchedFragrance ? (
-            <Link href={`/fragrance/${matchedFragrance.slug}`} className="flex-[3]">
+            <Link href={`/perfume/${matchedFragrance.slug}`} className="flex-[3]">
               <Button variant="ilp" fullWidth className="!px-4">
                 <HiOutlineArrowRight className="size-4 shrink-0" aria-hidden />
                 향수 페이지 보기
@@ -114,7 +114,7 @@ export default function ScanResult({ data, ownership, isLoggedIn }: Props) {
               disabled={isEnriching}
               onClick={() => {
                 setPrefill({ brand, name, description, notes, imageUrl });
-                router.push('/fragrance/create');
+                router.push('/perfume/create');
               }}
             >
               <HiOutlinePlus className="size-4 shrink-0" aria-hidden />
@@ -178,7 +178,7 @@ export default function ScanResult({ data, ownership, isLoggedIn }: Props) {
               갤러리에 등록된 향수예요
             </h3>
             <Link
-              href={`/fragrance/${matchedFragrance.slug}`}
+              href={`/perfume/${matchedFragrance.slug}`}
               className="flex items-center gap-4 group"
             >
               {matchedFragrance.images[0] && (

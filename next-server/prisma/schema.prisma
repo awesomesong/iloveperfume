@@ -206,7 +206,7 @@ model Fragrance {
   embeddedAt  DateTime?
   // 네이버 쇼핑 판매 여부 캐시 (7일 TTL) — { available, item, fetchedAt, koreanName }
   naverCache  Json?
-  // 등록 경로 — USER: /fragrance/create, AI_AGENT: /api/cron/perfume-arrivals 파이프라인
+  // 등록 경로 — USER: /perfume/create, AI_AGENT: /api/cron/perfume-arrivals 파이프라인
   source      FragranceSource              @default(USER)
   // 브랜드 공식 제품 페이지. unique로 같은 제품의 중복 수집을 막는다 (사용자 등록 건은 null)
   officialUrl String?                      @unique

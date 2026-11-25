@@ -76,7 +76,7 @@ const FEATURES = [
     ],
     badges: ['GPT-4o Vision', 'Auto-fill', 'Prisma ORM'],
     cta: '향수 등록하기',
-    href: '/fragrance/create',
+    href: '/perfume/create',
     image: '/image/notice/fragrance/fragrance_create_mobile02.png',
     webImage: '/image/notice/fragrance/fragrance_create_web02.png',
     imageAlt: '향수 자동 등록 화면',
