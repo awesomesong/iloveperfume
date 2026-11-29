@@ -12,6 +12,7 @@
  *  - LLM 응답 실패/timeout 시 빈 문자열 반환 → 호출자는 영문 이름으로 링크 생성
  *  - 변환 결과가 입력과 동일하면 빈 문자열 반환
  */
+import { openaiKey } from "@/src/app/lib/ai/openaiKey";
 
 const OPENAI_API = 'https://api.openai.com/v1/chat/completions';
 const TIMEOUT_MS = 8000;
@@ -60,7 +61,7 @@ function removeKoreanSpaces(s: string): string {
  * @returns 변환된 한글 문자열 (한글 사이 공백 제거됨). 변환 실패 또는 입력과 동일하면 빈 문자열.
  */
 export async function transliterateNameToKorean(name: string): Promise<string> {
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = openaiKey("app");
   if (!apiKey) {
     console.warn('[transliterate] OPENAI_API_KEY missing — skipping');
     return '';

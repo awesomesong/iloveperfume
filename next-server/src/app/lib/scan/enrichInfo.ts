@@ -4,6 +4,7 @@
  * - JSON 응답으로 안전 파싱
  * - LLM이 모르는 향수면 빈 응답 (hallucination 방지 프롬프트)
  */
+import { openaiKey } from "@/src/app/lib/ai/openaiKey";
 
 export interface EnrichedInfo {
   description: string;
@@ -68,7 +69,7 @@ export async function enrichFragranceInfo(
   name: string,
   options?: { generateAlways?: boolean },
 ): Promise<EnrichedInfo> {
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = openaiKey("app");
   if (!apiKey) throw new Error("OPENAI_API_KEY missing");
 
   if (!brand || !name) {

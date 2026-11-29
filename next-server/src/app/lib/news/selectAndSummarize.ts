@@ -1,3 +1,4 @@
+import { openaiKey } from "@/src/app/lib/ai/openaiKey";
 import { NEWS_CATEGORIES, isNewsCategory } from "./categories";
 import {
   DUPLICATE_SIMILARITY_THRESHOLD,
@@ -230,7 +231,7 @@ export async function selectAndSummarize(
 ): Promise<SelectedNews[]> {
   if (candidates.length === 0) return [];
 
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = openaiKey("collect");
   if (!apiKey) throw new Error("OPENAI_API_KEY missing");
 
   const userPayload = {

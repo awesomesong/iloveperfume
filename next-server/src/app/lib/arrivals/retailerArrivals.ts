@@ -1,3 +1,4 @@
+import { openaiKey } from "@/src/app/lib/ai/openaiKey";
 import {
   BACKFILL_BATCH_SIZE,
   MAX_IMAGES,
@@ -126,7 +127,7 @@ export async function runRetailerFill({ pages = RETAILER_PAGES_PER_RUN, deadline
   const startedAt = Date.now();
   const result: RetailerFillResult = { brands: 0, pagesRead: 0, matched: 0, found: 0, saved: 0, skipped: {}, durationMs: 0, ...(dryRun && { preview: [] }) };
   const skip = (reason: string) => (result.skipped[reason] = (result.skipped[reason] ?? 0) + 1);
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = openaiKey("collect");
   if (!apiKey) throw new Error("OPENAI_API_KEY missing");
 
   const brands = await loadClosedBrands();
