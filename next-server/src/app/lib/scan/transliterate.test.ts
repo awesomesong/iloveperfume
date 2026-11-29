@@ -13,6 +13,8 @@ const openAiAnswers = (korean: string) =>
   );
 
 beforeEach(() => {
+  // 셸에 실제 키(개발용·기능별)가 있어도 테스트 결과가 바뀌지 않게 모두 비우고, 기본 키 하나만 둔다
+  for (const name of ["OPENAI_API_KEY_DEV", "OPENAI_API_KEY_APP", "OPENAI_API_KEY_COLLECT"]) vi.stubEnv(name, "");
   vi.stubEnv("OPENAI_API_KEY", "test-key");
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
