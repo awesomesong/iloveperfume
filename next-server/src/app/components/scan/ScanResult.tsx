@@ -48,25 +48,25 @@ export default function ScanResult({ data, ownership, isLoggedIn }: Props) {
 
   const [description, setDescription] = useState(data.description ?? '');
   const [notes, setNotes] = useState(data.notes ?? '');
-  const needsEnrich = !data.description || !data.notes;
+  // undefined = 아직 안 찾아봄(DB null). '' = 찾아봤지만 모름이라 다시 부르지 않는다
+  const needsEnrich = data.description === undefined || data.notes === undefined;
   // 처음부터 로딩 상태로 시작해 마운트 직후 빈 화면 깜빡임 방지
   const [isEnriching, setIsEnriching] = useState(needsEnrich);
-  const [enrichFailed, setEnrichFailed] = useState(false);
 
   useEffect(() => {
     if (!needsEnrich) return;
     fetch('/api/scan/enrich', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ brand, name }),
+      body: JSON.stringify({ scanId: data.scanId }),
     })
       .then((r) => r.json())
       .then((d: { description?: string; notes?: string }) => {
-        if (d.description) setDescription(d.description);
-        if (d.notes) setNotes(d.notes);
-        if (!d.description && !d.notes) setEnrichFailed(true);
+        // 이미 보이는 값(갤러리 설명 등)은 바꾸지 않고 빈 칸만 채운다
+        setDescription((prev) => prev || d.description || '');
+        setNotes((prev) => prev || d.notes || '');
       })
-      .catch(() => setEnrichFailed(true))
+      .catch(() => {})
       .finally(() => setIsEnriching(false));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -144,11 +144,11 @@ export default function ScanResult({ data, ownership, isLoggedIn }: Props) {
           <p className="text-[13px] md:text-[14px] leading-[1.8] text-[var(--color-text-secondary)] font-light tracking-wide">
             {description}
           </p>
-        ) : enrichFailed ? (
+        ) : (
           <p className="text-[13px] md:text-[14px] text-[var(--color-text-secondary)] font-light">
             향수 설명 정보를 찾지 못했어요.
           </p>
-        ) : null}
+        )}
 
         {/* 노트 섹션 — 로딩 / 내용 / 실패 세 상태 */}
         <div className="pt-8 border-t border-[var(--color-card-border)]">
@@ -165,11 +165,11 @@ export default function ScanResult({ data, ownership, isLoggedIn }: Props) {
             <p className="text-[13px] md:text-[14px] leading-[1.7] text-[var(--color-text-secondary)] font-light whitespace-pre-wrap">
               {notes}
             </p>
-          ) : enrichFailed ? (
+          ) : (
             <p className="text-[13px] md:text-[14px] text-[var(--color-text-secondary)] font-light">
               노트 정보를 찾지 못했어요.
             </p>
-          ) : null}
+          )}
         </div>
 
         {matchedFragrance && (
