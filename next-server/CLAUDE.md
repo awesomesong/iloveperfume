@@ -40,6 +40,13 @@ Next.js 15 (App Router) · React 19 · TS · Prisma · NextAuth · Cloudinary ·
 
 ---
 
+## 작업 방식
+
+- 코드를 바꾸는 작업은 `perfume-mode` 스킬(저장소 최상위 `.claude/skills/perfume-mode/`)의 플레이북을 따르고, 끝나기 전에는 그 안의 `verify.md`로 확인한다.
+- 로직을 바꾸면 `npm test`를 돌린다. 테스트는 대상 파일 옆 `*.test.ts`에 둔다.
+
+---
+
 ## 피처별 문서
 
 - 향수 스캔(`/scan`): [src/app/api/scan/README.md](src/app/api/scan/README.md) — 만지기 전 필독.

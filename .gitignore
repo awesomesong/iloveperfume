@@ -23,8 +23,9 @@ logs/
 # Prisma 마이그레이션 이력은 버전 관리에 포함한다
 !next-server/prisma/migrations/**/*.sql
 
-# Claude Code
-.claude/
+# Claude Code — 개인 설정·worktree는 빼고, 프로젝트 스킬만 버전 관리한다
+.claude/*
+!.claude/skills/
 .codex/
 
 # Local directories
