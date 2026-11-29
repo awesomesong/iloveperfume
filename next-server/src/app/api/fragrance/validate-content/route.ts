@@ -1,3 +1,4 @@
+import { openaiKey } from "@/src/app/lib/ai/openaiKey";
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/src/app/lib/session";
 
@@ -13,7 +14,7 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ isFragrance: false }, { status: 200 });
         }
 
-        const apiKey = process.env.OPENAI_API_KEY!;
+        const apiKey = openaiKey("app")!;
 
         const response = await fetch("https://api.openai.com/v1/chat/completions", {
             method: "POST",

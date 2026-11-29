@@ -1,3 +1,4 @@
+import { openaiKey } from "@/src/app/lib/ai/openaiKey";
 import { NON_OFFICIAL_DOMAINS, RESOLVE_TIMEOUT_MS } from "./config";
 import type { BrandLead } from "./discoverBrands";
 import { fetchText } from "./siteData";
@@ -150,7 +151,7 @@ const hostOf = (url: string): string => {
  */
 export async function resolveBrandSites(leads: readonly BrandLead[], timeoutMs = RESOLVE_TIMEOUT_MS): Promise<ResolveResult> {
   if (leads.length === 0) return { resolved: [], unresolved: [] };
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = openaiKey("collect");
   if (!apiKey) throw new Error("OPENAI_API_KEY missing");
 
   const { sites, sourceDomains } = await searchSites(leads, apiKey, timeoutMs);

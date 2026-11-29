@@ -1,3 +1,4 @@
+import { openaiKey } from "@/src/app/lib/ai/openaiKey";
 import { NextRequest, NextResponse, after } from "next/server";
 import { getCurrentUser } from "@/src/app/lib/session";
 import prisma from "@/prisma/db";
@@ -702,7 +703,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 4. API 키 확인
-    const apiKey = process.env.OPENAI_API_KEY;
+    const apiKey = openaiKey("app");
     if (!apiKey) {
       console.error("OpenAI API 키가 설정되지 않았습니다.");
 
