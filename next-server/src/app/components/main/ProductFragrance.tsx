@@ -511,7 +511,7 @@ const ProductFragrance = () => {
                       transition={{ type: 'spring', stiffness: 400, damping: 17 }}
                     >
                       <Link
-                        href="/fragrance/create"
+                        href="/perfume/create"
                         className="action-btn"
                       >
                         <HiPlus className="w-4 h-4 shrink-0" aria-hidden />
@@ -653,7 +653,7 @@ const ProductFragrance = () => {
                       onHoverEnd={() => setHoveredSlug(null)}
                     >
                       <Link
-                        href={`/fragrance/${fragrance.slug}`}
+                        href={`/perfume/${fragrance.slug}`}
                         title={`${fragrance.brand} ${fragrance.name}`}
                         className="no-underline block"
                         scroll={true}

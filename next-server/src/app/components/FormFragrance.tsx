@@ -252,14 +252,14 @@ const FormFragrance = ({ id, isEdit, initialData }: FormFragranceProps) => {
                                 { fragrance: result.updatedFragrance }
                             );
                         }
-                        router.push(withToastParams(`/fragrance/${result.updatedFragrance.slug}`, "success", "향수 정보가 수정되었습니다."));
+                        router.push(withToastParams(`/perfume/${result.updatedFragrance.slug}`, "success", "향수 정보가 수정되었습니다."));
                     }
                 } else {
                     setLoadingMessage('새 향수를 등록하고 있습니다.');
                     const result = await createFragrance(payload);
                     if (result.success && result.newFragrance) {
                         prependFragranceCard(queryClient, result.newFragrance);
-                        router.push(withToastParams(`/fragrance/${result.newFragrance.slug}`, "success", "향수가 등록되었습니다."));
+                        router.push(withToastParams(`/perfume/${result.newFragrance.slug}`, "success", "향수가 등록되었습니다."));
                     }
                 }
             } catch (error: unknown) {

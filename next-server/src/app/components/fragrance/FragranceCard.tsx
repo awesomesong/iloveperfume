@@ -18,7 +18,7 @@ type Props = {
 const FragranceCard = ({ slug, brand, name, image, children }: Props) => (
     <li>
         <Link
-            href={`/fragrance/${slug}`}
+            href={`/perfume/${slug}`}
             className="fragrance-list-card product-fragrance-card product-fragrance-card-layout product-fragrance-card-rest"
         >
             <div className="card-image-slider-box product-fragrance-card-image-box">

@@ -34,7 +34,7 @@ export async function saveAsFragrances(
         },
       });
       // 정적으로 빌드된 slug 목록에 없는 새 향수라, 첫 조회 전에 캐시를 채워둔다 (POST /api/fragrance와 동일)
-      revalidatePath(`/fragrance/${slug}`);
+      revalidatePath(`/perfume/${slug}`);
       saved += 1;
     } catch (e) {
       if (isUniqueViolation(e)) {

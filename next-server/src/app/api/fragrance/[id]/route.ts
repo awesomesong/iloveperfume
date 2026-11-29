@@ -95,9 +95,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<IParams>
 
         // ISR 캐시 무효화: 수정된 향수 상세 페이지를 다음 요청 시 재생성되도록 표시.
         // slug가 변경된 경우 이전 slug 경로도 함께 무효화한다.
-        revalidatePath(`/fragrance/${updatedFragrance.slug}`);
+        revalidatePath(`/perfume/${updatedFragrance.slug}`);
         if (existing.slug && existing.slug !== updatedFragrance.slug) {
-            revalidatePath(`/fragrance/${existing.slug}`);
+            revalidatePath(`/perfume/${existing.slug}`);
         }
 
         return NextResponse.json({ updatedFragrance }, { status: 200 });
@@ -144,7 +144,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<IParams
         ]);
 
         // SSG로 미리 빌드된 정적 페이지가 삭제 후에도 남아있지 않도록 캐시 무효화
-        revalidatePath(`/fragrance/${existing.slug}`);
+        revalidatePath(`/perfume/${existing.slug}`);
 
         return NextResponse.json({ deletedFragrance }, { status: 200 });
     } catch (error: unknown) {

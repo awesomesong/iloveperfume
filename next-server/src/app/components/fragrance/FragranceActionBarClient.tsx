@@ -76,7 +76,7 @@ export default function FragranceActionBarClient({
       </Link>
       {hasEditPermission && (
         <>
-          <Link href={`/fragrance/${slug}/edit`} className="action-btn">
+          <Link href={`/perfume/${slug}/edit`} className="action-btn">
             수정
           </Link>
           <button

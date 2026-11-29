@@ -75,7 +75,7 @@ export default function SimilarGallery({ scanId }: Props) {
               // 카드 본체(상세 페이지)와 네이버 쇼핑 링크는 서로 다른 링크 — 중첩되지 않게 형제로 둔다
               <div key={item.slug} className="flex flex-col gap-1.5">
                 <Link
-                  href={`/fragrance/${item.slug}`}
+                  href={`/perfume/${item.slug}`}
                   className="group flex flex-col gap-2"
                 >
                   <div className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-[var(--color-card-bg)] dark:bg-[var(--color-ivory-soft)] border border-[var(--color-card-border)] dark:border-accent-border group-hover:border-accent transition-colors">
