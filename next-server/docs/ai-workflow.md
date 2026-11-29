@@ -2,7 +2,8 @@
 
 vitest에 Superpowers와 pstack의 원칙을 더한 워크플로 설계안이다. 이 프로젝트에 맞게 골랐다.
 
-- 상태: 1단계(vitest) 구현 중, 2·3단계 구현 전 (2026-11-30)
+- 상태: 1단계(vitest) PR #62, 2단계(`perfume-mode`) 구현, 3단계 전 (2026-11-30)
+- 구현 메모: `.claude/`는 원래 통째로 git에서 빠져 있었다. `.gitignore`를 바꿔 `.claude/skills/`만 버전 관리한다(개인 설정·worktree는 계속 뺀다).
 - 근거: Superpowers 스킬 14개 원문, pstack 공식 저장소(`cursor/plugins/pstack`)의 poteto-mode·플레이북·원칙 원문, 이 저장소의 최근 커밋 기록
 
 ---
