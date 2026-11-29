@@ -15,6 +15,7 @@
  *
  * 모델 거부 시 gpt-4o-mini로 자동 fallback (정책 약간 다름, 비용 ~1/30).
  */
+import { openaiKey } from "@/src/app/lib/ai/openaiKey";
 
 export interface VisionAnalysis {
   isFragrance: boolean;
@@ -59,7 +60,7 @@ async function callVisionOnce(
   model: string,
   detail: ImageDetail,
 ): Promise<VisionAnalysis> {
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = openaiKey("app");
   if (!apiKey) throw new Error("OPENAI_API_KEY missing");
 
   const res = await fetch("https://api.openai.com/v1/chat/completions", {

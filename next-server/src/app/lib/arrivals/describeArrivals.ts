@@ -1,3 +1,4 @@
+import { openaiKey } from "@/src/app/lib/ai/openaiKey";
 import {
   DESCRIPTION_MAX_LENGTH,
   DESCRIPTION_MIN_HANGUL,
@@ -442,7 +443,7 @@ export function validateDescriptions(
 export async function describeArrivals(candidates: ArrivalCandidate[]): Promise<ValidationResult> {
   if (candidates.length === 0) return { accepted: [], rejected: [] };
 
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = openaiKey("collect");
   if (!apiKey) throw new Error("OPENAI_API_KEY missing");
 
   const userPayload = {
