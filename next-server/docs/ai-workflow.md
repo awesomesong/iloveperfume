@@ -77,7 +77,11 @@ open-pr
   - `src/app/lib/blend/blendParams.ts`: `/blend` 주소(`top=&middle=&base=`) 해석
   - `src/app/lib/news/dedupe.ts`: 뉴스 중복 거르기
   - `src/app/lib/arrivals/text.ts`, `perfumeSignals.ts`: 신제품 판정
-  - `src/app/lib/scan/transliterate.ts`는 처음 목록에 있었지만 OpenAI를 부르는 함수라 첫 대상에서 뺐다. 가짜 fetch를 쓰는 테스트 예시로 나중에 다룬다.
+  - `src/app/lib/scan/transliterate.ts`: OpenAI를 부르는 함수라 fetch를 가짜로 바꿔 테스트한다. 띄어쓰기 붙이기, 오류·시간 초과·키 없음일 때 빈 값을 주는지 본다. 외부 API를 쓰는 코드의 본보기다.
+- 외부 API(OpenAI 등)는 상황별로 나눈다.
+  - 매 커밋: 가짜 응답으로 우리 코드가 답을 잘 다루는지 테스트한다. 호출하지 않는다.
+  - 프롬프트·모델을 바꿀 때만: 정해 둔 입력 10개쯤을 실제로 보내 결과를 보는 스크립트를 사람이 직접 실행한다. CI에서는 돌리지 않는다.
+  - 운영: 결과 저장(한 번만 호출), 시간 제한, 실패 시 대신 쓸 값, 로그.
   - 보안 수정 두 건(채팅 글자 그대로 표시, 멤버 API에서 이메일 제외)은 테스트로 고정할 수 있는지 확인한 뒤 넣는다.
 
 ### 2층: 모드 스킬 하나 (탭이 달린 바인더)
