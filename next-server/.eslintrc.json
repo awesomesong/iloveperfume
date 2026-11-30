@@ -25,6 +25,14 @@
       {
         "selector": "JSXAttribute[name.name='className'] Literal[value=/\\btext-(black|white)\\/[0-3][0-9]\\b/]",
         "message": "[접근성] text-black/40 이하 또는 text-white/40 이하 저불투명 텍스트 사용 금지 (WCAG AA 미달). design-system.md 4섹션 참고."
+      },
+      {
+        "selector": "NewExpression[callee.name='PrismaClient']",
+        "message": "[Prisma] new PrismaClient() 금지. 싱글톤 import prisma from \"@/prisma/db\"를 쓰세요."
+      },
+      {
+        "selector": "MemberExpression[object.object.name='process'][object.property.name='env']:matches([property.name=/^OPENAI_API_KEY/], [property.value=/^OPENAI_API_KEY/])",
+        "message": "[OpenAI 키] process.env.OPENAI_API_KEY* 직접 읽기 금지. openaiKey(\"collect\" | \"app\")(src/app/lib/ai/openaiKey.ts)를 쓰세요."
       }
     ]
   }
