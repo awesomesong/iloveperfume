@@ -30,7 +30,7 @@ function toHttpUrl(value?: string | null): string | null {
  * 스캔 결과·향수 상세 공용. 외부 호출이 없어 로딩·오류 상태가 없다.
  * 구분선 대신 옅은 배경 행 + 간격으로 나눈다. 배경: ADR-0003
  *
- * 행 배경은 --color-accent-pale — 글자 대비는 globals.contrast.test.ts가 잰다.
+ * 행 배경은 --color-accent-pale — 글자 대비는 globals.contrast.test.ts가 잰다. 행 규칙은 `(main)/perfume/README.md`.
  *   페이지 배경과는 거의 같은 장식 판이라 링크 식별은 판매처 이름·화살표 글자가 담당한다.
  *
  * 올리브영은 백화점 브랜드(샤넬 등)를 팔지 않아 검색 결과가 비는 경우가 많아 넣지 않았다.

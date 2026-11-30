@@ -12,6 +12,7 @@ import { formatNumber } from "@/src/app/utils/formatNumber";
  * 구분선·그림자 없이 글자 위계와 여백만 쓴다. Notices의 <ul class="news-list"> 안에서 쓴다.
  * 썸네일은 next/image가 아니라 평범한 <img>를 쓴다 — 매체 도메인이 매번 달라 next.config.js의
  * remotePatterns 화이트리스트에 없고, 원문 이미지를 그대로 핫링크하므로 로드 실패를 정상 케이스로 다룬다.
+ * 화면 규칙은 `(main)/news/README.md`.
  */
 const NoticeCard = ({ notice }: { notice: Notice }) => {
   const commentCount = notice._count.comments;

@@ -12,7 +12,7 @@ interface Props {
 
 /**
  * 프로필의 "내가 스캔한 향수" — 내가 찍었거나 가입하며 저장한 스캔을 최근 순으로 보여준다.
- * 정사각형 사진 격자, 누르면 그 스캔 결과로 간다. 스타일은 globals.css `.scan-history` (design-system 6-4).
+ * 정사각형 사진 격자, 누르면 그 스캔 결과로 간다. 스타일은 globals.css `.scan-history` (`(main)/profile/README.md`).
  */
 export default async function MyScanList({ userEmail }: Props) {
   const [scans, total] = await Promise.all([

@@ -14,7 +14,7 @@
 | 클라이언트 stage 머신 | [src/app/components/scan/ScanClient.tsx](../../components/scan/ScanClient.tsx) (idle → previewing → analyzing → result) |
 | 카메라 / 파일 fallback | `components/scan/CameraCapture.tsx`, `FileUploadFallback.tsx` |
 | 결과 UI | `components/scan/ScanResult.tsx`, `ShopLinkCard.tsx`, `SimilarGallery.tsx`, `ScanSaveNotice.tsx`(저장 안내 한 줄) |
-| 내 스캔 기록 | `components/scan/MyScanList.tsx` — 프로필(`/profile`)에서 `userEmail`로 조회하는 서버 컴포넌트, 사진 격자(design-system 6-4) |
+| 내 스캔 기록 | `components/scan/MyScanList.tsx` — 프로필(`/profile`)에서 `userEmail`로 조회하는 서버 컴포넌트, 사진 격자(`(main)/profile/README.md`) |
 | API: 분석 | [api/scan/analyze/route.ts](analyze/route.ts) — `POST /api/scan/analyze` |
 | API: 저장 | [api/scan/save/[scanId]/route.ts](save/[scanId]/route.ts) — `POST /api/scan/save/:scanId` (로그인 필수) |
 | API: 유사 향수 | [api/scan/similar/[scanId]/route.ts](similar/[scanId]/route.ts) — `GET /api/scan/similar/:scanId` (갤러리 DB 기반) |
