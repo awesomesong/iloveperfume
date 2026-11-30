@@ -17,8 +17,10 @@ const ROWS = [
     [["cognac", "코냑", "#92551a"], ["mustard", "머스터드", "#c9a227"], ["caramel", "카라멜", "#a8661f"], ["terracotta", "테라코타", "#c2622e"], ["burgundy", "버건디", "#7a1830"], ["berry", "베리", "#b02a66"], ["aubergine", "오버진", "#4a2060"], ["indigo", "인디고", "#3f358f"], ["navy", "네이비", "#2a3f8a"], ["petrol", "페트롤", "#1f5f6e"], ["forest", "포레스트", "#1f6a48"], ["moss", "모스", "#7f8a3a"]],
 ] as const;
 
-/** 기본 색 — 병 그림의 원래 액체 색(globals.css의 --blend-liquid-*)이라 덮어쓰지 않는다 */
-export const DEFAULT_COLOR_ID = "champagne";
+/** 병 그림의 원래 액체 색(globals.css의 --blend-liquid-*) — 이 색은 덮어쓰지 않는다 */
+const BASE_LIQUID_COLOR_ID = "champagne";
+/** /blend를 처음 열 때 고른 색 — 주소에 color=가 없으면 이 색이다 */
+export const DEFAULT_COLOR_ID = "clear";
 /** 색이 거의 없는 색 — 수면·밝은 곳을 흰색으로 둔다 */
 const CLEAR_LIQUID = ["#8a9391", "#b7bfbd", "#d8dddb", "#e8ecea", "#f3f5f4", "#ffffff"];
 /** 가장자리 → 짙은 곳 → 중간 → 기본 → 밝은 곳 → 수면 */
@@ -57,7 +59,7 @@ function liquidRamp(hex: string): string[] {
 }
 
 function toColor([id, name, base]: readonly [string, string, string]): PerfumeColor {
-    if (id === DEFAULT_COLOR_ID) return { id, name, swatch: base };
+    if (id === BASE_LIQUID_COLOR_ID) return { id, name, swatch: base };
     const liquid = id === "clear" ? CLEAR_LIQUID : liquidRamp(base);
     return {
         id,
