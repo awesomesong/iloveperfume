@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import prisma from "@/prisma/db";
-import { getFragranceSlugsServer } from "@/src/app/lib/getFragrances";
+import { getFragranceSlugsServer } from "@/src/app/lib/getFragrancesServer";
 
 const base = "https://iloveperfume.co.kr";
 

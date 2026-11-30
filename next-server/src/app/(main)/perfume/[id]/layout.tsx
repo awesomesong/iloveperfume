@@ -1,5 +1,5 @@
 import { cache } from 'react';
-import { getFragranceBySlugServer } from '@/src/app/lib/getFragrances';
+import { getFragranceBySlugServer } from '@/src/app/lib/getFragrancesServer';
 import ScrollToTopOnMount from '@/src/app/components/ScrollToTopOnMount';
 
 interface Props {
