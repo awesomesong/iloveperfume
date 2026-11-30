@@ -59,7 +59,7 @@ const Notices = () => {
                 items={FILTERS}
                 value={filter}
                 onChange={setFilter}
-                ariaLabel="뉴스 분류"
+                ariaLabel="소식 분류"
                 idPrefix={TAB_PREFIX}
                 panelId={PANEL_ID}
             />
@@ -69,7 +69,7 @@ const Notices = () => {
                 ) : status === 'pending' ? (
                     <NoticeCardSkeleton />
                 ) : notices.length === 0 ? (
-                    <StatusMessage fallbackMessage="아직 등록된 향수 뉴스가 없습니다." />
+                    <StatusMessage fallbackMessage="아직 등록된 향수 소식이 없습니다." />
                 ) : (
                     <>
                         <ul className="news-list">

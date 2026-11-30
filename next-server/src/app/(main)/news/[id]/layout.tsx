@@ -38,11 +38,11 @@ const createMetadata = async (id: string) => {
   if (!notice) {
     // 글을 찾을 수 없는 경우 기본 메타데이터
     return {
-      title: '향수 뉴스 | I Love Perfume',
-      description: '최신 향수 뉴스를 AI 요약으로 확인해 보세요.',
+      title: '향수 소식 | I Love Perfume',
+      description: '최신 향수 소식을 AI 요약으로 확인해 보세요.',
       openGraph: {
-        title: '향수 뉴스 | I Love Perfume',
-        description: '최신 향수 뉴스를 AI 요약으로 확인해 보세요.',
+        title: '향수 소식 | I Love Perfume',
+        description: '최신 향수 소식을 AI 요약으로 확인해 보세요.',
         url: `${base}/news/${id}`,
         type: 'article',
       },
@@ -59,6 +59,7 @@ const createMetadata = async (id: string) => {
     title: `${notice.title} | I Love Perfume`,
     description,
     keywords: [
+      '향수 소식',
       '향수 뉴스',
       'I Love Perfume',
       notice.title,

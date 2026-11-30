@@ -33,7 +33,7 @@ export const FOOTER_LINK_GROUPS: FooterLinkGroup[] = [
             { label: '향수 갤러리', href: '/' },
             { label: '향수 컬렉션', href: '/perfume' },
             { label: '향수 스캔', href: '/scan' },
-            { label: '향수 뉴스', href: '/news' },
+            { label: '향수 소식', href: '/news' },
             { label: '채팅', href: '/chatMember' },
         ],
     },

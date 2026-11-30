@@ -6,7 +6,7 @@ const NewsPage = () => {
     return (
         <div className="news-page">
             <PageIntro
-                title="향수 뉴스"
+                title="향수 소식"
                 description="국내 향수 신제품과 브랜드 소식을 모아 요약해 전합니다."
             />
             <Notices />

@@ -21,7 +21,7 @@ export const getNotices = async ({ pageParam, queryKey }: GetNoticesParams) => {
   const query = params.toString();
   const { noticePosts } = await apiFetch<GetNoticesResponse>(
     `/api/notice${query ? `?${query}` : ""}`,
-    { defaultErrorMessage: "향수 뉴스를 불러오지 못했습니다." },
+    { defaultErrorMessage: "향수 소식을 불러오지 못했습니다." },
   );
 
   return noticePosts;

@@ -105,7 +105,7 @@ const NoticeDetailPage = ({ params } : {
     }, [isSuccess, id, notice, addNoticeViewCountMutaion, viewCount]);
 
     if (status === 'error') {
-        return <StatusMessage fallbackMessage="향수 뉴스를 불러오는 중 오류가 발생했습니다." className="mt-10" />;
+        return <StatusMessage fallbackMessage="향수 소식을 불러오는 중 오류가 발생했습니다." className="mt-10" />;
     }
     
     return (
@@ -177,7 +177,7 @@ const NoticeDetailPage = ({ params } : {
                         <Comments noticeId={id} user={session?.user ?? undefined}/>
                     </>) 
                     : 
-                    <StatusMessage fallbackMessage="해당 향수 뉴스를 찾을 수 없습니다." minHeight="min-h-screen" />
+                    <StatusMessage fallbackMessage="해당 향수 소식을 찾을 수 없습니다." minHeight="min-h-screen" />
                 }
         </div>
     )
