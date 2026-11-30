@@ -53,6 +53,21 @@
 
 ---
 
+## AI 활용 개발 방식
+
+Claude Code와 함께 개발합니다. AI가 코드를 많이 쓰게 하는 것보다, AI가 쓴 코드를 믿을 수 있게 만드는 장치에 집중합니다.
+
+| 층 | 내용 |
+|------|------|
+| **도구가 강제** | ESLint(디자인 토큰, Prisma 싱글톤, OpenAI 키 사용 규칙), TypeScript, Stylelint, vitest가 커밋 전(husky + lint-staged)과 PR CI에서 실행됩니다 |
+| **AI가 꺼내 쓰는 작업 방식** | 프로젝트 스킬 [`perfume-mode`](.claude/skills/perfume-mode/SKILL.md) — 작업 종류별 플레이북(조사·버그 수정·기능·리팩터링·UI·PR)과 기능별 화면 경로를 적은 기능 지도 |
+| **끝내기 전 확인** | [`verify.md`](.claude/skills/perfume-mode/verify.md) — 바꾼 것마다 확인 방법을 정해 두고, 테스트 출력·실제 화면·API 응답 같은 증거로 완료를 판단합니다 |
+| **매 세션 읽는 규칙** | [`next-server/CLAUDE.md`](next-server/CLAUDE.md) — 기계로 막을 수 없는 규칙을 둡니다 |
+
+같은 실수가 두 번 나오면 규칙 문장을 늘리지 않고 lint·타입·테스트로 막습니다. 설계 근거는 [AI 개발 워크플로 설계안](next-server/docs/ai-workflow.md)에 있습니다.
+
+---
+
 ## 시스템 아키텍처
 
 ```
