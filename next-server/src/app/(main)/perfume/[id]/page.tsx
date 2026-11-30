@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { after } from 'next/server';
-import { getFragranceBySlugServer, getFragranceSlugsServer } from '@/src/app/lib/getFragrances';
+import { getFragranceBySlugServer, getFragranceSlugsServer } from '@/src/app/lib/getFragrancesServer';
 import FragranceDetail from '@/src/app/components/fragrance/FragranceDetail';
 import { ensureKoreanName, getCachedKoreanName } from '@/src/app/lib/scan/koreanName';
 import { isLaunchArticleUrl } from '@/src/app/lib/arrivals/sourceStore';
