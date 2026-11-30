@@ -23,7 +23,7 @@ Next.js 15 (App Router) · React 19 · TS · Prisma · NextAuth · Cloudinary ·
 
 1. **`docs/design-system.md` 전체를 Read한다** — 토큰, 금지 패턴, WCAG 대비율 목록 확인
 2. 사용할 색상이 design-system.md에 정의된 CSS 변수인지 확인한다
-3. 새 색상을 추가할 경우 WCAG 대비율(4.5:1 이상)을 계산하고 `4-1` 표에 기록한다
+3. 새 색상은 `globals.css` 토큰으로만 만들고, 새 배경 토큰은 `src/app/globals.contrast.test.ts` 목록에 분류한다 — 대비(4.5:1)는 테스트가 잰다 (design-system.md 4절)
 4. 작업 후 `npm run lint`로 위반 여부를 확인한다
 
 > design-system.md를 읽지 않고 UI를 수정하면 안 된다. 읽었는지 확인이 안 되면 먼저 읽어라.

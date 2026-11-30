@@ -1144,7 +1144,7 @@ h6 {
   margin: 0 -1rem;
 }
 /* 판 색: 오른쪽 ＋ 동그라미와 같은 연한 남색(사이드바 선택 바탕과도 같다).
-   남색 글자: 라이트는 accent, 다크는 연한 판 위 대비(4.5:1)를 위해 accent-light — 대비는 4-1 표 */
+   남색 글자: 라이트는 accent, 다크는 연한 판 위 대비(4.5:1)를 위해 accent-light — 대비는 globals.contrast.test.ts */
 .blend-scent {
   --blend-plate: var(--color-accent-pale);
   --blend-accent-text: var(--color-accent);
