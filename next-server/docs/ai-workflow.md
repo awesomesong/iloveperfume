@@ -2,7 +2,9 @@
 
 vitest에 Superpowers와 pstack의 원칙을 더한 워크플로 설계안이다. 이 프로젝트에 맞게 골랐다.
 
-- 상태: 1단계(vitest) PR #62, 2단계(`perfume-mode`) 구현, 3단계 전 (2026-11-30)
+- 상태: 세 단계 모두 완료 — 1단계(vitest) PR #62, 2단계(`perfume-mode`) PR #65, 3단계 전역 스킬을 `~/.claude/skills-archive`로 보관 (2026-11-30)
+- 남은 것: 보안 수정 두 건의 테스트, 프롬프트·모델을 바꿀 때 돌릴 실제 호출 점검 스크립트(지금은 `verify.md`의 수동 확인으로 대신함)
+- 계획 밖 추가: CI에 lint 경고 0개 강제·`tsc --noEmit`·stylelint, `new PrismaClient()`·`process.env.OPENAI_API_KEY*` 직접 읽기를 막는 lint 규칙 (2026-11-30)
 - 구현 메모: `.claude/`는 원래 통째로 git에서 빠져 있었다. `.gitignore`를 바꿔 `.claude/skills/`만 버전 관리한다(개인 설정·worktree는 계속 뺀다).
 - 근거: Superpowers 스킬 14개 원문, pstack 공식 저장소(`cursor/plugins/pstack`)의 poteto-mode·플레이북·원칙 원문, 이 저장소의 최근 커밋 기록
 
