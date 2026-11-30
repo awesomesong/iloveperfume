@@ -50,6 +50,6 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ noticePosts }, { status: 200 });
     } catch (e) {
         console.error("[GET /api/notice] error:", e);
-        return NextResponse.json({ message: "향수 뉴스를 불러오지 못했습니다." }, { status: 500 });
+        return NextResponse.json({ message: "향수 소식을 불러오지 못했습니다." }, { status: 500 });
     }
 }
