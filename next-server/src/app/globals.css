@@ -690,6 +690,10 @@ h6 {
   grid-template-areas: "head" "preview" "options" "colors" "actions";
   gap: 1rem;
 }
+/* 향수 색 칸 없이 쓰는 병 고르기(홈 첫 화면) */
+.blend-picker.blend-picker--no-colors {
+  grid-template-areas: "head" "preview" "options" "actions";
+}
 .page-intro.blend-picker__head {
   grid-area: head;
   padding: 0;
@@ -1001,6 +1005,13 @@ h6 {
     max-width: 1100px;
     margin-left: auto;
     margin-right: auto;
+  }
+  .blend-picker.blend-picker--no-colors {
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "preview head"
+      "preview options"
+      "preview actions";
   }
   .blend-preview {
     height: clamp(420px, 68dvh, 600px);
