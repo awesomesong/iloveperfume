@@ -395,21 +395,30 @@ import PointsLoading from "@/src/app/components/PointsLoading";
 
 ## 9. 금지 패턴 (PR 전 체크리스트)
 
-- [ ] `bg-[#...]` / `text-[#...]` 하드코딩 hex 직접 사용
-- [ ] `color="primary"` 등 HeroUI 기본 색 Button에 사용
-- [ ] `bg-default-100`, `text-foreground/XX`, `border-default-200` 사용
-- [ ] 배경·텍스트에 그라데이션 사용 (`bg-gradient-to-*`, `linear-gradient`, `background-clip: text`)
-- [ ] `text-black/40` 또는 `text-white/40` 이하 opacity 텍스트 (비장식 요소)
+**자동으로 막힌다** — 어기면 커밋(lint-staged)과 CI(`--max-warnings=0`)가 멈춘다. 규칙은 `.eslintrc.json`의 `no-restricted-syntax`, 코드 안의 모든 문자열(변수·템플릿 문자열 포함)을 검사한다.
+
+| 금지 | 검사 |
+|------|------|
+| `bg-[#...]` / `text-[#...]` / `border-[#...]` 하드코딩 hex | lint |
+| `color="primary"` 등 HeroUI 기본 색 | lint |
+| `bg-default-100` 등 HeroUI 기본 색 클래스 | lint |
+| `bg-gradient-to-*`, `bg-clip-text` 그라데이션 클래스 | lint |
+| `text-black/40`·`text-white/40` 이하 글자 | lint |
+| `text-stone-*` `text-neutral-*` 등 임의 Tailwind 색 | lint |
+| 글자 대비 4.5:1 미달, 새 배경 토큰을 분류하지 않음 (4-1) | `npm test` (`globals.contrast.test.ts`) |
+
+**사람이 확인한다** — 하나라도 해당하면 수정.
+
+- [ ] CSS·`style`의 `linear-gradient`, `background-clip: text` (사물 그림은 아래 허용 예외)
+- [ ] `text-foreground/XX`, `border-default-200`
 - [ ] 버튼·링크 텍스트에 이모지 삽입
 - [ ] 즉석 `animate-spin` spinner (풀스크린은 `PointsLoading`, 버튼 안은 `InlineSpinner`)
 - [ ] ghostLavender 버튼을 어두운 오버레이 안에 절대 배치
-- [ ] `text-stone-*` `text-neutral-*` 등 임의 Tailwind 색 사용 (디자인 토큰 사용)
 - [ ] 새 페이지 대표 제목을 `PageIntro` 없이 직접 스타일링
 - [ ] 채팅·사이드바 아이콘에 `fill="url(#ilp-nav-gradient)"` 사용 (`className="text-[var(--color-text-primary)]"` 사용)
 - [ ] 채팅 말풍선에 하드코딩 hex 사용 (`var(--chat-bubble-own/ai/other)` 사용)
-- [ ] 새 배경 토큰을 `globals.contrast.test.ts` 목록에 분류하지 않음 (4-1 — `npm test`가 실패한다)
 
-하나라도 해당하면 수정.
+> 같은 실수가 두 번 나오면 위 표로 옮긴다 — 예전 커밋의 파일을 새 규칙으로 검사해 실제로 잡히는지 확인한 뒤 넣는다.
 
 **허용 예외** — 아래는 브랜드 색이 아니라 사물을 그리는 값이라 hex·그라데이션을 그대로 둔다.
 - 이미지 미리보기 고정 검정 배경 (`#0a0a0a`, 8절 미리보기 패턴)
