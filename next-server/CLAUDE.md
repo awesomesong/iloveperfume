@@ -21,7 +21,7 @@ Next.js 15 (App Router) · React 19 · TS · Prisma · NextAuth · Cloudinary ·
 
 **UI·색상·컴포넌트·스타일 관련 작업이면 아래 순서를 무조건 따른다.**
 
-1. **`docs/design-system.md` 전체를 Read한다** — 공통 토큰·버튼·접근성·금지 패턴. 페이지별 규칙은 그 페이지 폴더의 `README.md`에 있고, 폴더의 `CLAUDE.md`(`@README.md`)가 그 폴더 파일을 만질 때 자동으로 읽힌다(design-system.md 6-2 표)
+1. **`docs/design-system.md` 전체를 Read한다** — 공통 토큰·버튼·접근성·금지 패턴. 페이지별 규칙은 그 페이지 폴더의 `README.md`에 있고, 페이지 폴더와 코드 폴더(`components/blend` 등)의 한 줄짜리 `CLAUDE.md`가 그 폴더 파일을 만질 때 README를 자동으로 불러온다(design-system.md 6-2 표)
 2. 사용할 색상이 design-system.md에 정의된 CSS 변수인지 확인한다
 3. 새 색상은 `globals.css` 토큰으로만 만들고, 새 배경 토큰은 `src/app/globals.contrast.test.ts` 목록에 분류한다 — 대비(4.5:1)는 테스트가 잰다 (design-system.md 4절)
 4. 작업 후 `npm run lint`로 위반 여부를 확인한다
