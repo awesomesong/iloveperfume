@@ -16,16 +16,9 @@
 | 본문 제목·강조 | `var(--color-text-primary)` | `text-fg-primary` |
 | 보조·설명 | `var(--color-text-secondary)` | `text-fg-secondary` / `text-secondary` (글로벌 클래스) |
 
-**실제 값**
-
-| | 라이트 | 다크 |
-|--|--------|------|
-| primary | `#1a1a2e` | `#d6d2cc` ✅ |
-| secondary | `#52526e` | `#a09a93` ✅ |
-
-> **WCAG AA 확인값** — primary: 라이트 15:1 / 다크 12.55:1 ✅ · secondary: 라이트 7:1 / 다크 6.78:1 ✅
+> 값은 `globals.css`가 원본이다. 대비는 `globals.contrast.test.ts`가 잰다(4절).
 >
-> **다크 글자색 원칙**: 순백에 가까운 글자(`#f0ece6`, 16:1)는 어두운 배경에서 번져 보여 눈이 피로하다. 본문 글자는 대비 11~13:1 범위로 낮춰 쓴다. `#f0ece6`은 버튼 배경·로고·내 메시지 말풍선 글자처럼 지정된 곳에만 쓴다.
+> **다크 글자색 원칙**: 순백에 가까운 글자는 어두운 배경에서 번져 보여 눈이 피로하다. 다크 본문 글자는 순백보다 낮춘 색을 쓰고, 밝은 아이보리 글자는 내 메시지 말풍선 글자(`--chat-bubble-own-text`)처럼 지정된 곳에만 쓴다.
 
 ---
 
@@ -38,63 +31,53 @@
 | 카드 배경 | `var(--color-card-bg)` | — |
 | 아이보리 | `var(--color-ivory)` | `bg-ivory` |
 
-**실제 값**
-
-| | 라이트 | 다크 |
-|--|--------|------|
-| page | `#f7f5f2` | `#111110` ✅ |
-| card-bg | `#fffcfa` | `#1a1a18` ✅ |
-| ivory | `#fffcfa` | `#fffcfa` |
-
 ---
 
 ### 1-3. 브랜드 포인트 (액센트 계열)
 
-| 역할 | CSS 변수 | Tailwind | 라이트 | 다크 |
-|------|----------|---------|--------|------|
-| 메인 포인트 | `var(--color-accent)` | `text-accent` | `#3d3d8f` (딥 인디고) | `#7a80cc` (미디엄 인디고) |
-| 밝은 포인트 | `var(--color-accent-light)` | `text-accent-light` | `#5555aa` | `#9da4e0` |
-| 흐린 포인트 | `var(--color-accent-muted)` | `text-accent-muted` | `#6868a8` | `#5c64a4` |
-| 연한 배경 | `var(--color-accent-pale)` | — | `#eaeaf8` | `#222228` |
-| 보더 | `var(--color-accent-border)` | — | `#c0c0e0` | `rgba(122,128,204,0.45)` |
+| 역할 | CSS 변수 | Tailwind |
+|------|----------|---------|
+| 메인 포인트 (인디고) | `var(--color-accent)` | `text-accent` |
+| 밝은 포인트 | `var(--color-accent-light)` | `text-accent-light` |
+| 흐린 포인트 | `var(--color-accent-muted)` | `text-accent-muted` |
+| 연한 배경 | `var(--color-accent-pale)` | — |
+| 보더 | `var(--color-accent-border)` | — |
 
 ---
 
 ### 1-4. 기타
 
-| 역할 | CSS 변수 |
-|------|----------|
+| 역할 | CSS 변수 | 쓰는 곳 |
+|------|----------|---------|
 | 카드 보더 | `var(--color-card-border)` |
 | 소프트 그림자 | `var(--color-shadow-soft)` |
 | 호버 그림자 | `var(--color-shadow-hover)` |
 | 헤더 배경 | `var(--header-bg)` |
 | 안 읽은 배지 | `--unread-badge-bg` / `--unread-badge-text` |
-| 솔리드 액센트 (흰 글자용) | `--color-accent-solid` | 라이트 `#3d3d8f` / 다크 `#4466cc` — 제출 버튼 배경 |
-| 액센트 위 글자 | `--color-on-accent` | 라이트 `#ffffff` / 다크 `#111110` — `var(--color-accent)` 배경 위 글자·아이콘 |
-| 온라인 상태 점 | `--color-status-online` | `#4ade80` (장식, `aria-hidden`) |
+| 솔리드 액센트 (흰 글자용) | `--color-accent-solid` | 제출 버튼 배경 |
+| 액센트 위 글자 | `--color-on-accent` | `var(--color-accent)` 배경 위 글자·아이콘 |
+| 온라인 상태 점 | `--color-status-online` | 장식, `aria-hidden` |
 | 슬라이더 좌우 버튼 | `--slider-nav-bg` / `--slider-nav-bg-hover` / `--slider-nav-icon` | `.slider-nav-btn` 클래스로 사용 |
-| 사이드바 hover/active | `--color-sidebar-state-bg` | 라이트 `var(--color-accent-pale)` = `#eaeaf8` / 다크 `rgba(61,61,143,0.30)` (인디고 틴트) |
+| 사이드바 hover/active | `--color-sidebar-state-bg` | 라이트는 `--color-accent-pale`, 다크는 인디고 틴트 |
 
 > **사이드바 active 구분 원칙**: 인디고 틴트 배경 + `box-shadow: inset 3px 0 0 var(--color-accent)` 좌측 바로 명확히 표시.
 
 ### 1-5. 채팅 도메인 전용
 
-| 역할 | CSS 변수 | 라이트 | 다크 |
-|------|----------|--------|------|
-| 내 메시지 말풍선 | `--chat-bubble-own` | `#7a80cc` (미디엄 인디고) | `#5c64a4` (다크 인디고) |
-| AI 메시지 말풍선 | `--chat-bubble-ai` | `var(--color-card-bg)` + 카드 보더 + shadow-sm | `var(--color-card-bg)` + 카드 보더 + shadow-sm |
-| 상대방 말풍선 | `--chat-bubble-other` | `var(--color-card-bg)` + 카드 보더 + shadow-sm | `var(--color-card-bg)` + 카드 보더 + shadow-sm |
+| 역할 | CSS 변수 | 쓰는 법 |
+|------|----------|---------|
+| 내 메시지 말풍선 | `--chat-bubble-own` / 글자 `--chat-bubble-own-text` | 인디고 면 |
+| AI 메시지 말풍선 | `--chat-bubble-ai` | `var(--color-card-bg)` + 카드 보더 + shadow-sm |
+| 상대방 말풍선 | `--chat-bubble-other` | `var(--color-card-bg)` + 카드 보더 + shadow-sm |
+| 그룹 멤버 배지 | `--chat-badge-group-text` / `--chat-badge-group-bg` / `--chat-badge-group-border` | — |
 
-> **구분 원칙**: 내 메시지(own)는 미디엄 인디고로 배경 대비 3:1 이상 확보. AI·상대방은 카드 배경 + border + shadow-sm으로 시각적 구분.
-| 그룹 멤버 배지 텍스트 | `--chat-badge-group-text` | `#4a4238` | `#e0e0e0` |
-| 그룹 멤버 배지 배경 | `--chat-badge-group-bg` | `#f0ede8` | `#303030` |
-| 그룹 멤버 배지 보더 | `--chat-badge-group-border` | `#ddd6cc` | `#484848` |
+> **구분 원칙**: 내 메시지(own)는 인디고 면으로 페이지와 구분(비텍스트 3:1, 테스트가 잰다). AI·상대방은 카드 배경 + border + shadow-sm으로 시각적 구분.
 
 **아이콘 색상 규칙 (사이드바·채팅 헤더·입력 폼)**
 
 ```tsx
 // SVG fill 대신 반드시 className으로 색상 지정
-// text-[var(--color-text-primary)] — 라이트 #1a1a2e / 다크 #d6d2cc (자동 전환)
+// text-[var(--color-text-primary)] — 라이트/다크 자동 전환
 <HiChevronLeft size={32} className="text-[var(--color-text-primary)]" />
 <HiPhoto size={30} className="text-[var(--color-text-primary)]" />
 
@@ -111,12 +94,12 @@
 
 ### 2-1. 텍스트 색상 클래스
 
-| 클래스 | 용도 | 라이트 색 | 다크 색 |
-|--------|------|-----------|---------|
-| `text-gradient-scent` | **페이지 대표 제목** (H2 강조 헤딩) | `#2d2040` | `#f5f0e8` |
-| `text-gradient-ilp` | 카드 제목·서브 타이틀·강조 인라인 | `var(--color-text-primary)` | `var(--color-text-primary)` |
-| `text-gradient-logo` | 로고 전용 (`AnimatedLogo`) — 현재 미사용 | `#2a2840` | `#f0ece6` |
-| `text-gradient-memories` | 채팅·메모리 사이드바 제목 — 현재 미사용 | `#6b5b95` | `#c8b4ff` |
+| 클래스 | 용도 | 색 |
+|--------|------|----|
+| `text-gradient-scent` | **페이지 대표 제목** (H2 강조 헤딩) | 고정값 (`globals.css`의 `.text-gradient-scent`) |
+| `text-gradient-ilp` | 카드 제목·서브 타이틀·강조 인라인 | `var(--color-text-primary)` |
+| `text-gradient-logo` | 로고 전용 (`AnimatedLogo`) — 현재 미사용 | `var(--color-text-primary)` |
+| `text-gradient-memories` | 채팅·메모리 사이드바 제목 — 현재 미사용 | `var(--color-accent-muted)` |
 
 > 클래스 이름은 유지 (기존 컴포넌트 호환). **`-webkit-text-fill-color: currentColor`** 로 동작.  
 > 페이지 대표 제목은 **`PageIntro` 컴포넌트**로 통일한다 (6-1 참고). `text-gradient-scent`는 메인 쇼케이스처럼 큰 강조 헤딩에만 쓴다.
@@ -131,7 +114,7 @@
 | 클래스 | 용도 | 색상 |
 |--------|------|------|
 | `bg-gradient-ilp` | 아이콘·배지 배경 | `var(--color-accent)` |
-| `bg-gradient-ilp-avatar` | 아바타 배경 (AI 아바타 포함) | 라이트: `var(--color-accent)` / 다크: `var(--color-avatar-dark-bg)` `#4455b8` |
+| `bg-gradient-ilp-avatar` | 아바타 배경 (AI 아바타 포함) | 라이트: `var(--color-accent)` / 다크: `var(--color-avatar-dark-bg)` |
 | `line-gradient-deco` | 섹션 구분 가로선 | `var(--color-accent-border)` |
 | `footer-deco-line` | 푸터 상단 구분선 | `var(--color-card-border)` |
 | `product-fragrance-divider` | 향수 섹션 내 구분선 | `var(--color-accent-border)` |
@@ -140,12 +123,11 @@
 ### 2-3. 버튼 색상 (Button.tsx `variant="ilp"`)
 
 ```
-배경: bg-[var(--color-accent-solid)]   (라이트 #3d3d8f / 다크 #4466cc)
+배경: bg-[var(--color-accent-solid)]
 텍스트: text-white
 ```
 
-라이트 대비: 흰 텍스트 on `#3d3d8f` → **9.28:1** ✅  
-다크 대비: 흰 텍스트 on `#4466cc` → **5.23:1** ✅
+흰 글자 대비는 테스트("ilp 버튼 흰 글자")가 잰다.
 
 ### 2-4. CTA 카드 버튼 배경 (ScanClient 등)
 
@@ -179,15 +161,15 @@ import Button, { FormSubmitActions } from "@/src/app/components/Button";
 **실제 색상 (Button.tsx)**
 
 ```
-ilp 배경:     bg-[var(--color-accent-solid)]  (라이트 #3d3d8f / 다크 #4466cc)
+ilp 배경:     bg-[var(--color-accent-solid)]
 ilp 텍스트:   text-white
 
-ghost 텍스트: var(--color-text-primary)  (라이트 #1a1a2e / 다크 #d6d2cc)
+ghost 텍스트: var(--color-text-primary)
 ghost 보더:   라이트 rgba(60,58,52,0.65)  /  다크 rgba(176,168,160,0.60)
 ghost hover 보더: 라이트 rgba(60,58,52,0.90)  /  다크 rgba(200,195,188,0.45)
 ```
 
-**WCAG 대비** — ilp 흰 텍스트: 라이트 **9.28:1** / 다크 **5.23:1** ✅ / ghost 텍스트 라이트: 17.5:1 / 다크: 14.3:1 ✅
+**WCAG 대비** — `globals.contrast.test.ts`가 잰다(ilp 흰 글자, ghost는 본문 글자 on 페이지).
 
 ### 3-2. size prop
 
@@ -226,149 +208,31 @@ ghost hover 보더: 라이트 rgba(60,58,52,0.90)  /  다크 rgba(200,195,188,0.
 
 ## 4. 접근성 (WCAG AA 기준 — 4.5:1 이상)
 
-> **규칙: 새 배경색을 추가할 때마다 반드시 텍스트 대비율을 계산하고 아래 표에 기록.**  
-> 미검증 색상은 코드에 추가 금지.
+> **대비는 테스트가 잰다.** [`src/app/globals.contrast.test.ts`](../src/app/globals.contrast.test.ts)가 `globals.css`의 라이트(`:root`)·다크(`.dark`) 토큰 값을 읽어 WCAG 대비를 계산한다(`npm test`, 커밋 전 검사·CI). 색을 바꾸면 테스트가 다시 잰다. 이 문서에는 색 값이나 대비 숫자를 적지 않는다.
 
-### 4-0. 검증 방법
+### 4-0. 기준과 검사 범위
 
-```js
-function getLuminance(hex) {
-  const r = parseInt(hex.slice(1,3),16)/255;
-  const g = parseInt(hex.slice(3,5),16)/255;
-  const b = parseInt(hex.slice(5,7),16)/255;
-  const lin = v => v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4);
-  return 0.2126*lin(r) + 0.7152*lin(g) + 0.0722*lin(b);
-}
-function contrast(hex1, hex2) {
-  const l1 = getLuminance(hex1), l2 = getLuminance(hex2);
-  const [light, dark] = l1 > l2 ? [l1,l2] : [l2,l1];
-  return ((light+0.05)/(dark+0.05)).toFixed(2);
-}
-// 기준: 일반 텍스트 ≥ 4.5:1 / 굵은 텍스트·아이콘 ≥ 3:1
-```
+- 일반 글자 4.5:1 이상. 아이콘·굵은 큰 글자·상태 표시(비텍스트)는 3:1 이상 (WCAG 1.4.3 / 1.4.11)
+- 반투명 배경은 페이지 배경 위에 합성해서 잰다. 사진 위에 뜨는 것(슬라이더 버튼)은 흰 바탕·검은 바탕 둘 다 잰다
+- 테스트가 재는 것
+  - **본문 글자를 올리는 배경**(`TEXT_SURFACES`): `--color-text-primary`·`--color-text-secondary` 둘 다
+  - **정해진 짝**(`PAIRS`): 버튼 글자, 링크·포인트 글자, 배지, 드롭다운, 채팅 말풍선, 상태 표시 등
+- 테스트가 못 재는 것: 반투명 글자(`text-white/55` 등), 사진 위 글자, 그라데이션 → 아래 "다크 오버레이"·"opacity" 규칙
 
-### 4-1. 검증된 색상 대비 목록
+### 4-1. 새 색을 추가할 때
 
-#### 기본 텍스트 (text-primary / text-secondary)
+1. 색은 `globals.css`의 `:root`·`.dark` 토큰으로만 만든다 (하드코딩 hex는 lint가 막는다)
+2. 새 배경 토큰(`--bg-*`, `*-bg`)은 테스트의 세 목록 중 하나에 넣는다 — 본문 글자를 올리면 `TEXT_SURFACES`, 전용 글자색이 있으면 `PAIRS`, 글자를 올리지 않으면 `NOT_TEXT_SURFACES`(이유와 함께). 안 넣으면 테스트가 실패한다
+3. 새 글자색·배경 짝은 `PAIRS`에 한 줄 더한다
+4. `npm test`가 통과해야 한다
 
-| 배경 | 텍스트 | 대비율 | 기준 |
-|------|--------|--------|------|
-| 라이트 page `#f7f5f2` | primary `#1a1a2e` | 15:1 | ✅ AA |
-| 라이트 page `#f7f5f2` | secondary `#52526e` | 7:1 | ✅ AA |
-| 다크 page `#111110` | primary `#d6d2cc` | 12.55:1 | ✅ AA |
-| 다크 page `#111110` | secondary `#a09a93` | 6.78:1 | ✅ AA |
-| 다크 card `#1a1a18` | primary `#d6d2cc` | 11.58:1 | ✅ AA |
-| 다크 card `#1a1a18` | secondary `#a09a93` | 6.26:1 | ✅ AA |
-| 라이트 향 화면 판 `--blend-plate` = accent-pale `#eaeaf8` | primary `#1a1a2e` | 14.31:1 | ✅ AA |
-| 라이트 향 화면 판 `--blend-plate` = accent-pale `#eaeaf8` | secondary `#52526e` (계열 이름·개수·검색 안내) | 6.31:1 | ✅ AA |
-| 다크 향 화면 판 `--blend-plate` = accent-pale `#222228` | primary `#d6d2cc` | 10.51:1 | ✅ AA |
-| 다크 향 화면 판 `--blend-plate` = accent-pale `#222228` | secondary `#a09a93` (계열 이름·개수·검색 안내) | 5.68:1 | ✅ AA |
-| 라이트 accent-pale `#eaeaf8` | `--blend-accent-text` = accent `#3d3d8f` (＋·돋보기·칩 글자) | 7.79:1 | ✅ AA |
-| 다크 accent-pale `#222228` | `--blend-accent-text` = accent-light `#9da4e0` (＋·돋보기·칩 글자) | 6.64:1 | ✅ AA |
-| 다크 accent-pale `#222228` | (쓰지 않음) accent `#7a80cc` 글자 | 4.36:1 | ❌ 글자 기준 미달 → 다크는 accent-light |
-| 라이트 page `#f7f5f2` | `--blend-accent-text` `#3d3d8f` (단계 글자·소제목 개수·고른 향 이름·지금 층 이름) | 8.53:1 | ✅ AA |
-| 다크 page `#111110` | `--blend-accent-text` `#9da4e0` (같은 곳) | 7.94:1 | ✅ AA |
-| 라이트 `--color-accent-solid` `#3d3d8f` | 고른 향 체크 아이콘 `white` | 9.28:1 | ✅ (아이콘 3:1) |
-| 다크 `--color-accent-solid` `#4466cc` | 고른 향 체크 아이콘 `white` | 5.23:1 | ✅ (아이콘 3:1) |
-| 라이트 `--color-accent-solid` `#3d3d8f` | 계열 고른 개수 배지 숫자 `white` (12px 굵게) | 9.28:1 | ✅ AA |
-| 다크 `--color-accent-solid` `#4466cc` | 계열 고른 개수 배지 숫자 `white` (12px 굵게) | 5.23:1 | ✅ AA |
-| 라이트 page `#f7f5f2` | 고른 향 동그라미 `--color-accent-solid` `#3d3d8f` (상태 표시) | 8.53:1 | ✅ (비텍스트 3:1) |
-| 다크 page `#111110` | 고른 향 동그라미 `--color-accent-solid` `#4466cc` (상태 표시) | 3.62:1 | ✅ (비텍스트 3:1) |
+### 4-2. 정해진 짝 (판단 규칙)
 
-> 향 고르기 화면(`/blend?step=base`)은 2026-11-25 남색 계열로 바꾼 뒤 브라우저에서 계산된 색을 읽어 라이트·다크 모두 다시 쟀다 — 단계 글자·돋보기·검색 안내·계열(고른 것·나머지·개수)·소제목 개수·고른 향 이름·지금 층 이름·칩·＋ 11곳 모두 통과(가장 낮은 값 라이트 6.31 / 다크 5.68).
-> 안 고른 향의 연한 남색 동그라미(`--color-accent-pale`)는 배경과 1.10:1(다크 1.19:1)이지만 장식이다. 누르는 곳임을 알려 주는 것은 ＋ 아이콘(7.79:1 / 6.64:1)이라 WCAG 1.4.11(비텍스트 3:1)을 만족한다. 이 판을 ＋ 없이 단독 표시로 쓰지 않는다.
-
-#### 버튼
-
-| 배경 | 텍스트 | 대비율 | 기준 |
-|------|--------|--------|------|
-| ilp 라이트 `#3d3d8f` | `white` | 9.28:1 | ✅ AA |
-| ilp 다크 `#4466cc` | `white` | 5.23:1 | ✅ AA |
-| 다크 `var(--color-accent)` `#7a80cc` | `white` | 3.63:1 | ❌ 사용 금지 — `--color-on-accent` 사용 |
-| 다크 `var(--color-accent)` `#7a80cc` | `--color-on-accent` `#111110` | 5.21:1 | ✅ AA |
-| 슬라이더 버튼 라이트 `#1a1210` | `white` | 18.45:1 | ✅ AA |
-| 슬라이더 버튼 다크 `#f8f6f3` | `#2d1e18` | 14.86:1 | ✅ AA |
-
-#### 공통 카드 border
-
-> 카드 컴포넌트 어디에나 재사용. 라이트 → `card-border`, 다크 → `accent-border`(인디고).
-
-| 모드 | 토큰 | 값 |
-|------|------|----|
-| 라이트 | `--color-card-border` | `#dcdcf0` |
-| 다크 | `--color-accent-border` | `rgba(122,128,204,0.45)` |
-
-#### 공통 배지
-
-> 배지·필터 pill 등 인라인 레이블에 재사용하는 3가지 variant.
-
-| variant | 모드 | 배경 | 텍스트 | 대비율 | 용도 예시 |
-|---------|------|------|--------|--------|-----------|
-| **hero** | 라이트 | 인디고 그라데이션 `#3d3d8f` | `white` | 9.28:1 ✅ | 최저가·주요 CTA 배지 |
-| **hero** | 다크 | 인디고 그라데이션 `#3d3d8f` | `white` | 10.2:1 ✅ | 최저가·주요 CTA 배지 |
-| **filled** | 라이트 | `--color-accent-pale` `#eaeaf8` | `--color-text-primary` `#1a1a2e` | 15:1 ✅ | 활성 필터·강조 배지 |
-| **filled** | 다크 | `--color-accent-light` `#9da4e0` | `#1a1a18` | 7.32:1 ✅ | 활성 필터·정품 매칭 |
-| **outline** | 라이트 | transparent | `--color-accent-muted` `#6868a8` + `accent-border` | 5.2:1 ✅ | 비활성 필터·보조 배지 |
-| **outline** | 다크 | transparent | `--color-accent-light` `#9da4e0` + `accent-border` | 6.36:1 ✅ | 비활성 필터·보조 배지 |
-
-#### 채팅 말풍선
-
-| 배경 | 텍스트 | 대비율 | 기준 |
-|------|--------|--------|------|
-| 라이트 own `#7a80cc` | primary `#1a1a2e` | 4.70:1 | ✅ AA |
-| 라이트 own `#7a80cc` | page bg `#f7f5f2` | 3.33:1 | ✅ UI구분 |
-| 라이트 other/ai `#fffcfa` | primary `#1a1a2e` | 16.70:1 | ✅ AA |
-| 다크 own `#5c64a4` | `--chat-bubble-own-text` `#f0ece6` | 4.68:1 | ✅ AA (본문색 `#d6d2cc`는 3.66:1 미달 — 사용 금지) |
-| 다크 own `#5c64a4` | page bg `#111110` | 3.53:1 | ✅ UI구분 |
-| 다크 other/ai `#1a1a18` | primary `#d6d2cc` | 11.58:1 | ✅ AA |
-
-#### 구매처 행 (ShopLinkCard — 배경 `--color-accent-pale`)
-
-| 배경 | 텍스트 | 대비율 | 기준 |
-|------|--------|--------|------|
-| 라이트 `#eaeaf8` | primary `#1a1a2e` | 14.31:1 | ✅ AA |
-| 라이트 `#eaeaf8` | secondary `#52526e` | 6.31:1 | ✅ AA |
-| 다크 `#222228` | primary `#f0ece6` | 13.44:1 | ✅ AA |
-| 다크 `#222228` | secondary `#b0a8a0` | 6.75:1 | ✅ AA |
-| 라이트 `#eaeaf8` | page `#f7f5f2` | 1.10:1 | 장식 — 링크 식별은 글자가 담당 |
-| 다크 `#222228` | page `#111110` | 1.19:1 | 장식 — 링크 식별은 글자가 담당 |
-
-#### 안내 박스 (notice-detail__notice — 관리자 상태 안내)
-
-| 배경 | 텍스트 | 대비율 | 기준 |
-|------|--------|--------|------|
-| 라이트 `--color-accent-pale` `#eaeaf8` | primary `#1a1a2e` | 14.31:1 | ✅ AA |
-| 다크 `--color-accent-pale` `#222228` | primary `#f0ece6` | 14.81:1 | ✅ AA |
-
-#### 사이드바 활성 상태
-
-| 배경 | 대상 | 대비율 | 비고 |
-|------|------|--------|------|
-| 라이트 active `#eaeaf8` | page `#f7f5f2` | 1.10:1 | 좌측 바 8.35:1로 WCAG 충족 |
-| 라이트 active `#eaeaf8` | text `#1a1a2e` | 14.31:1 | ✅ AA |
-| 다크 active `rgba(61,61,143,0.30)` ≈ `#222238` | page `#111110` | 1.32:1 | 좌측 바 4.90:1로 WCAG 충족 |
-| 다크 active `rgba(61,61,143,0.30)` ≈ `#222238` | text `#d6d2cc` | 10.30:1 | ✅ AA |
-| 좌측 바 라이트 `#3d3d8f` | page `#f7f5f2` | 8.35:1 | ✅ 주 인디케이터 |
-| 좌측 바 다크 `#7a80cc` | page `#111110` | 4.90:1 | ✅ 주 인디케이터 |
-| `--color-accent-interactive` 다크 `#7a80cc` | page `#111110` | 4.90:1 | ✅ AA |
-| `--color-accent-interactive` 라이트 `#3d3d8f` | page `#f7f5f2` | 8.35:1 | ✅ AA |
-
-> **다크 사이드바 제약**: 인디고 틴트 배경(1.32:1)은 page와 구분이 약하나, 좌측 바 `--color-accent`(4.90:1)가 WCAG 1.4.11 주 인디케이터 역할.
-
-#### 드랍다운 메뉴 (ilp-select__menu)
-
-| 배경 | 텍스트 | 대비율 | 기준 |
-|------|--------|--------|------|
-| 라이트 `#eaeaf8` (accent-pale) | `#2d2040` | 14.3:1 | ✅ AA |
-| 다크 `#e8e8f8` | `#2d2040` | 13.7:1 | ✅ AA |
-
-#### 채팅 UI 아이콘·버튼
-
-| 배경 | 텍스트/아이콘 | 대비율 | 기준 |
-|------|--------------|--------|------|
-| 전송버튼 라이트 `#3d3d8f` | `white` | 9.28:1 | ✅ AA |
-| 전송버튼 다크 `#7a80cc` | `#111110` | 5.21:1 | ✅ AA |
-| 그룹아이콘 다크 `#4455b8` | `white` | 7.52:1 | ✅ AA |
+- 다크 `var(--color-accent)` 배경 위에 흰 글자를 쓰지 않는다 → `--color-on-accent`
+- 다크 `--color-accent-pale` 위 포인트 글자는 `--color-accent`가 아니라 `--color-accent-light` (`--blend-accent-text`가 모드별로 고른다)
+- 다크 내 메시지 말풍선 글자는 본문색이 아니라 `--chat-bubble-own-text`
+- 연한 남색 판(`--color-accent-pale`)은 페이지 배경과 거의 같은 장식이다. 누르는 곳임은 ＋ 아이콘·글자가 알려 준다 — 이 판을 ＋ 없이 단독 표시로 쓰지 않는다 (구매처 행, 향 고르기의 안 고른 향)
+- 다크 사이드바 active 배경(인디고 틴트)은 페이지와 구분이 약하다. 좌측 바(`--color-accent`, 비텍스트 3:1)가 주 인디케이터다
 
 ---
 
@@ -687,7 +551,7 @@ import PointsLoading from "@/src/app/components/PointsLoading";
 - [ ] 새 페이지 대표 제목을 `PageIntro` 없이 직접 스타일링
 - [ ] 채팅·사이드바 아이콘에 `fill="url(#ilp-nav-gradient)"` 사용 (`className="text-[var(--color-text-primary)]"` 사용)
 - [ ] 채팅 말풍선에 하드코딩 hex 사용 (`var(--chat-bubble-own/ai/other)` 사용)
-- [ ] 새 배경색 추가 시 WCAG 대비율 미검증 (4-0 검증 함수로 확인 후 4-1 표에 기록)
+- [ ] 새 배경 토큰을 `globals.contrast.test.ts` 목록에 분류하지 않음 (4-1 — `npm test`가 실패한다)
 
 하나라도 해당하면 수정.
 
