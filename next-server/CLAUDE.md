@@ -21,7 +21,7 @@ Next.js 15 (App Router) · React 19 · TS · Prisma · NextAuth · Cloudinary ·
 
 **UI·색상·컴포넌트·스타일 관련 작업이면 아래 순서를 무조건 따른다.**
 
-1. **`docs/design-system.md` 전체를 Read한다** — 토큰, 금지 패턴, WCAG 대비율 목록 확인
+1. **`docs/design-system.md` 전체를 Read한다** — 공통 토큰·버튼·접근성·금지 패턴. 특정 페이지를 만지면 그 페이지 폴더의 `README.md`(design-system.md 6-2 표)도 읽는다
 2. 사용할 색상이 design-system.md에 정의된 CSS 변수인지 확인한다
 3. 새 색상은 `globals.css` 토큰으로만 만들고, 새 배경 토큰은 `src/app/globals.contrast.test.ts` 목록에 분류한다 — 대비(4.5:1)는 테스트가 잰다 (design-system.md 4절)
 4. 작업 후 `npm run lint`로 위반 여부를 확인한다

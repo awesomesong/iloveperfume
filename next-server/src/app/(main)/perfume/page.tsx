@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     keywords: ['I Love Perfume', '향수', '향수 신제품', '니치 향수', '향수 컬렉션'],
 };
 
-// 목록형 향수 페이지 — 스타일 기준은 docs/design-system.md "향수 목록 패턴" 참고
+// 목록형 향수 페이지 — 스타일 기준은 같은 폴더의 README.md
 const FragranceListPage = () => {
     return (
         <div className="fragrance-list-page">

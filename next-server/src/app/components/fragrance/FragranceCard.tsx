@@ -13,7 +13,7 @@ type Props = {
 
 /**
  * 향수 카드 한 장(li) — 홈 갤러리 카드와 같은 클래스(product-fragrance-card)를 쓰고, 이미지는 첫 장만 보여준다.
- * `ul.fragrance-list` 안에 놓는다. 규칙은 docs/design-system.md 6-2.
+ * `ul.fragrance-list` 안에 놓는다. 규칙은 `(main)/perfume/README.md`.
  */
 const FragranceCard = ({ slug, brand, name, image, children }: Props) => (
     <li>

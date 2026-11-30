@@ -1,7 +1,7 @@
 import Notices from '@/src/app/components/Notices';
 import PageIntro from '@/src/app/components/PageIntro';
 
-// 목록형 뉴스 페이지 — 스타일 기준은 docs/design-system.md "뉴스 목록 패턴" 참고
+// 목록형 뉴스 페이지 — 스타일 기준은 같은 폴더의 README.md
 const NewsPage = () => {
     return (
         <div className="news-page">
