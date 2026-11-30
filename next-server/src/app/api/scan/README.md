@@ -35,7 +35,10 @@
    - 게이트: `nameRaw ≥ 50`, `total ≥ 70`
 5. **24h 캐시 조회**: 같은 `brand+name`의 이전 `ScanResult` 있으면 `description/notes` 재사용
 6. description/notes 우선순위: **curated DB > 캐시 > `enrichInfo`** (gpt-4o-mini, 텍스트 LLM)
+   - `enrichInfo`는 아는 향수만 채운다. LLM이 확신 없다고 답하면 `""`로 저장한다(추측한 설명을 남기지 않음)
+   - DB 값 `null` = 아직 안 찾아봄(호출 실패 포함), `""` = 찾아봤지만 모름. `""`는 다시 묻지 않는다
 7. `ScanResult` 저장(한글 이름 음역과 병렬) → `scanId` 반환
+8. 결과 화면은 `null`인 칸이 있으면 `POST /api/scan/enrich { scanId }`로 한 번 채운다. 서버가 DB에서 brand·name을 읽고 `null`인 칸만 저장한다(갤러리 설명은 덮어쓰지 않음). 채워진 뒤에는 다시 부르지 않는다
 
 ## 흐름 2 — 구매처 링크 (API 없음)
 

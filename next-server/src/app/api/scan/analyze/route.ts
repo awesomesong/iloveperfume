@@ -105,9 +105,8 @@ export async function POST(req: NextRequest) {
       orderBy: { createdAt: "desc" },
       take: 5,
     });
-    const cachedScanWithDesc = recentScans.find(
-      (r) => r.description && r.description.length > 0,
-    );
+    // description이 null이 아니면 이미 찾아본 결과다("" = 찾아봤지만 모름) — 다시 묻지 않는다
+    const cachedScanWithDesc = recentScans.find((r) => r.description !== null);
 
     // 5-2) curated/캐시/LLM 우선순위로 description·notes 결정
     let finalDescription: string | null = null;
@@ -123,10 +122,11 @@ export async function POST(req: NextRequest) {
       finalDescription = cachedScanWithDesc.description;
       finalNotes = cachedScanWithDesc.notes;
     } else {
-      // ③ LLM 텍스트 호출로 향수 정보 보강 (Phase 3.6) — 스캔 컨텍스트는 항상 생성
-      const enriched = await enrichFragranceInfo(analysis.brand, analysis.name, { generateAlways: true });
-      finalDescription = enriched.description || null;
-      finalNotes = enriched.notes || null;
+      // ③ LLM 텍스트 호출로 향수 정보 보강 — 아는 향수만 채우고, 모르면 ""로 남긴다.
+      //    호출이 실패하면 null로 두어 결과 화면을 열 때 다시 시도한다(/api/scan/enrich)
+      const enriched = await enrichFragranceInfo(analysis.brand, analysis.name, { forScan: true });
+      finalDescription = enriched.answered ? enriched.description : null;
+      finalNotes = enriched.answered ? enriched.notes : null;
       enrichTokensUsed = enriched.tokensUsed;
     }
 

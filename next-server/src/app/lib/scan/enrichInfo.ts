@@ -11,6 +11,8 @@ export interface EnrichedInfo {
   notes: string;
   englishSlug: string; // LLM이 생성한 영문 표준 slug (잘 모르면 "")
   confident: boolean; // LLM이 이 향수를 안다고 확신하는지
+  /** LLM이 읽을 수 있는 답을 줬는지. false면 호출 실패라 "모름"으로 기록하지 않고 다음에 다시 묻는다 */
+  answered: boolean;
   tokensUsed: number;
 }
 
@@ -42,12 +44,12 @@ englishSlug 규칙:
 - 알려진 향수면 표준 영문 이름 사용 (예: "오 소바쥬" 입력 → "sauvage")
 - 모르는 향수면 빈 문자열 (코드가 fallback 처리)`;
 
-// 스캔 결과용 — 항상 최선을 다해 생성
-const SCAN_ENRICH_SYSTEM = `당신은 향수 전문가입니다. 브랜드와 향수명을 받아 한국어로 설명과 노트를 반드시 작성합니다.
+// 스캔 결과용 — 아는 향수만 작성하고, 모르면 비워 둔다(화면은 "정보를 찾지 못했어요"를 보여 준다)
+const SCAN_ENRICH_SYSTEM = `당신은 향수 전문가입니다. 브랜드와 향수명을 받아 한국어로 설명과 노트를 작성합니다.
 
 규칙:
-- 해당 향수를 알고 있다면 정확한 정보를 작성하세요.
-- 정확히 모르더라도 브랜드 성향·향수명·계열을 근거로 합리적인 설명을 작성하세요. 빈 값은 허용하지 않습니다.
+- 이 향수를 정확히 알고 있을 때만 작성하고 "confident": true로 답하세요.
+- 모르거나 확신이 없으면 추측하지 말고 description·notes를 빈 문자열로 두고 "confident": false로 답하세요. 브랜드 성향이나 이름만으로 지어내지 마세요.
 - description: 계열, 분위기, 어울리는 상황을 2~3문장 한국어로.
 - notes: 'TOP: ...\nHEART: ...\nBASE: ...' 형식 한국어로.`;
 
@@ -60,14 +62,14 @@ JSON 형식으로만 응답하세요:
 {
   "confident": true/false,
   "englishSlug": "표준 영문 slug (소문자 + 밑줄). 모르면 빈 문자열.",
-  "description": "2~3문장 한국어 설명 (계열·분위기·어울리는 상황). 반드시 작성.",
-  "notes": "TOP: ...\\nHEART: ...\\nBASE: ... 형식 한국어. 반드시 작성."
+  "description": "잘 안다면 2~3문장 한국어 설명 (계열·분위기·어울리는 상황). 모르면 빈 문자열.",
+  "notes": "잘 안다면 TOP: ...\\nHEART: ...\\nBASE: ... 형식 한국어. 모르면 빈 문자열."
 }`;
 
 export async function enrichFragranceInfo(
   brand: string,
   name: string,
-  options?: { generateAlways?: boolean },
+  options?: { forScan?: boolean },
 ): Promise<EnrichedInfo> {
   const apiKey = openaiKey("app");
   if (!apiKey) throw new Error("OPENAI_API_KEY missing");
@@ -78,11 +80,12 @@ export async function enrichFragranceInfo(
       notes: "",
       englishSlug: "",
       confident: false,
+      answered: false,
       tokensUsed: 0,
     };
   }
 
-  const forScan = options?.generateAlways === true;
+  const forScan = options?.forScan === true;
   const systemPrompt = forScan ? SCAN_ENRICH_SYSTEM : ENRICH_SYSTEM;
   const userPrompt = forScan
     ? SCAN_ENRICH_USER_TEMPLATE(brand, name)
@@ -114,6 +117,7 @@ export async function enrichFragranceInfo(
       notes: "",
       englishSlug: "",
       confident: false,
+      answered: false,
       tokensUsed: 0,
     };
   }
@@ -130,6 +134,7 @@ export async function enrichFragranceInfo(
       notes: "",
       englishSlug: "",
       confident: false,
+      answered: false,
       tokensUsed: 0,
     };
   }
@@ -141,10 +146,14 @@ export async function enrichFragranceInfo(
       notes?: string;
       englishSlug?: string;
     };
+    const confident = Boolean(parsed.confident);
+    // 스캔에서는 확신 없는 답을 쓰지 않는다 — 추측한 설명·노트가 결과에 남지 않게
+    const keep = !forScan || confident;
     return {
-      confident: Boolean(parsed.confident),
-      description: String(parsed.description ?? "").trim(),
-      notes: String(parsed.notes ?? "").trim(),
+      confident,
+      answered: true,
+      description: keep ? String(parsed.description ?? "").trim() : "",
+      notes: keep ? String(parsed.notes ?? "").trim() : "",
       englishSlug: sanitizeSlug(String(parsed.englishSlug ?? "")),
       tokensUsed: data.usage?.total_tokens ?? 0,
     };
@@ -155,6 +164,7 @@ export async function enrichFragranceInfo(
       notes: "",
       englishSlug: "",
       confident: false,
+      answered: false,
       tokensUsed: 0,
     };
   }
