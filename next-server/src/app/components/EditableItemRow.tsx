@@ -25,8 +25,8 @@ export type EditableItemRowProps = {
   updatingLabel: string;
   avatarFallback: ReactNode;
   editForm: ReactNode;
-  /** Sanitized HTML string for the main content (when not editing) */
-  contentHtml: string;
+  /** 본문 글. 다른 회원이 쓴 글이라 HTML로 해석하지 않고 글자 그대로 그린다 */
+  content: string;
 };
 
 export default function EditableItemRow({
@@ -44,7 +44,7 @@ export default function EditableItemRow({
   updatingLabel,
   avatarFallback,
   editForm,
-  contentHtml,
+  content,
 }: EditableItemRowProps) {
   const handleDelete = () => {
     if (typeof window !== "undefined" && window.confirm(deleteConfirmMessage)) {
@@ -122,8 +122,9 @@ export default function EditableItemRow({
         ) : (
           <pre
             className="whitespace-pre-wrap text-[13px] md:text-[14px] leading-[1.7] text-[var(--color-text-secondary)]"
-            dangerouslySetInnerHTML={{ __html: contentHtml }}
-          />
+          >
+            {content}
+          </pre>
         )}
       </div>
     </div>

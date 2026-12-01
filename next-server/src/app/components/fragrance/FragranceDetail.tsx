@@ -86,17 +86,11 @@ export default function FragranceDetail({ slug, fragrance: initialFragrance, kor
                 </div>
               )}
 
+              {/* 설명·노트는 회원이나 외부 사이트가 쓴 글이라 HTML로 해석하지 않고 글자 그대로 그린다 */}
               {fragrance.description && (
-                isCollected ? (
-                  <div className="fragrance-info text-bottom text-[13px] md:text-[14px] leading-[1.8] text-[var(--color-text-secondary)] font-light tracking-wide whitespace-pre-line">
-                    {fragrance.description}
-                  </div>
-                ) : (
-                  <div
-                    className="fragrance-info text-bottom text-[13px] md:text-[14px] leading-[1.8] text-[var(--color-text-secondary)] font-light tracking-wide"
-                    dangerouslySetInnerHTML={{ __html: fragrance.description }}
-                  />
-                )
+                <div className="fragrance-info text-bottom text-[13px] md:text-[14px] leading-[1.8] text-[var(--color-text-secondary)] font-light tracking-wide whitespace-pre-line">
+                  {fragrance.description}
+                </div>
               )}
 
               {fragrance.notes && (
@@ -105,18 +99,9 @@ export default function FragranceDetail({ slug, fragrance: initialFragrance, kor
                     <h3 className="text-gradient-ilp text-sm font-bold tracking-[0.2em] uppercase text-[var(--color-text-secondary)] mb-4">
                       노트 상세 정보
                     </h3>
-                    {isCollected ? (
-                      <div className="text-[13px] md:text-[14px] leading-[1.7] text-[var(--color-text-secondary)] font-light whitespace-pre-wrap">
-                        {fragrance.notes.replaceAll('\\n', '\n')}
-                      </div>
-                    ) : (
-                      <div
-                        className="text-[13px] md:text-[14px] leading-[1.7] text-[var(--color-text-secondary)] font-light whitespace-pre-wrap"
-                        dangerouslySetInnerHTML={{
-                          __html: fragrance.notes.replaceAll('\\n', '\n'),
-                        }}
-                      />
-                    )}
+                    <div className="text-[13px] md:text-[14px] leading-[1.7] text-[var(--color-text-secondary)] font-light whitespace-pre-wrap">
+                      {fragrance.notes.replaceAll('\\n', '\n')}
+                    </div>
                   </div>
                 </FragranceMotionWrapper>
               )}
