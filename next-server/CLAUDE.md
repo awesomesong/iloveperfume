@@ -36,6 +36,7 @@ Next.js 15 (App Router) · React 19 · TS · Prisma · NextAuth · Cloudinary ·
 - **API 에러 응답**: `{ message: string }` + status. 클라는 `toast.error(message)`로 표시.
 - **환경변수 누락**: 서버에서만 읽고, 누락 시 500 + 서버 로그. 클라이언트 노출 금지.
 - **OpenAI 키**: `process.env.OPENAI_API_KEY`를 직접 읽지 말고 `openaiKey("collect" | "app")`(`src/app/lib/ai/openaiKey.ts`)를 쓴다. 크론 수집·뉴스는 `collect`, 사용자가 부르는 기능은 `app`. 로컬은 `OPENAI_API_KEY_DEV`가 먼저 쓰인다.
+- **외부 출처 추가**: 브라우저가 새 외부 주소에서 스크립트·스타일·글꼴을 받거나 fetch/WebSocket으로 연결하면 `next.config.js`의 `buildCsp()`에도 더한다. 빠뜨리면 CSP 위반 보고(`[csp-report]` 로그)가 나오고, 강제 적용 뒤에는 막힌다.
 - **UI 토큰**: 색·버튼·로딩·아이콘·폼 전부 [docs/design-system.md](docs/design-system.md)의 토큰만 사용. 하드코딩 hex / HeroUI 기본 색(`color="primary"`, `bg-default-100`) / UI 텍스트 안 이모지 / 즉석 spinner 금지.
 
 ---
