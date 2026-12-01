@@ -8,6 +8,7 @@ import { toast } from 'react-hot-toast';
 import { createConversationWithFirstMessage } from '@/src/app/lib/createConversationWithFirstMessage';
 import { formatErrorMessage } from '@/src/app/lib/react-query/utils';
 import { validatePrompt } from '@/src/app/utils/aiPolicy';
+import InlineSpinner from '@/src/app/components/InlineSpinner';
 import {
   conversationKey,
   messagesKey,
@@ -314,14 +315,11 @@ export default function HomeAIChatInput() {
           onClick={() => submit(value)}
           disabled={!value.trim() || loading}
           className="shrink-0 rounded-xl p-2 transition-opacity disabled:opacity-30"
-          style={{ background: 'var(--color-accent)', color: '#fff' }}
+          style={{ background: 'var(--color-accent)', color: 'var(--color-on-accent)' }}
           aria-label="전송"
         >
           {loading ? (
-            <span
-              className="block size-4 rounded-full border-2 border-white/30 border-t-white animate-spin"
-              aria-hidden
-            />
+            <InlineSpinner />
           ) : (
             <HiArrowUp className="size-4" aria-hidden />
           )}
