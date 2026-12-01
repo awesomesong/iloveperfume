@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import FragranceList from '@/src/app/components/fragrance/FragranceList';
 import PageIntro from '@/src/app/components/PageIntro';
 
-const title = '향수 컬렉션 | I Love Perfume';
+const title = '향수 컬렉션';
 const description = '브랜드 공식 사이트에서 모은 신제품과 회원이 직접 등록한 향수를 한곳에서 살펴보세요.';
 
 export const metadata: Metadata = {
@@ -10,7 +10,8 @@ export const metadata: Metadata = {
     description,
     alternates: { canonical: 'https://iloveperfume.co.kr/perfume' },
     openGraph: {
-        title,
+        // 공통 형식("%s | I Love Perfume")은 탭 제목에만 붙는다
+        title: `${title} | I Love Perfume`,
         description,
         url: 'https://iloveperfume.co.kr/perfume',
         type: 'website',
