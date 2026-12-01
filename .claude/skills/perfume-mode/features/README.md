@@ -4,7 +4,7 @@
 
 - `blend.md`: 향수 만들기 `/blend`
 - `scan.md`: 향수 스캔 `/scan`
-- `news.md`: 향수 뉴스 `/news`
+- `news.md`: 향수 소식 `/news`
 - `chat.md`: 채팅 `/conversations`, `/chatMember`
 
 ## 공통
