@@ -37,6 +37,10 @@
       {
         "selector": "MemberExpression[object.object.name='process'][object.property.name='env']:matches([property.name=/^OPENAI_API_KEY/], [property.value=/^OPENAI_API_KEY/])",
         "message": "[OpenAI 키] process.env.OPENAI_API_KEY* 직접 읽기 금지. openaiKey(\"collect\" | \"app\")(src/app/lib/ai/openaiKey.ts)를 쓰세요."
+      },
+      {
+        "selector": "Literal[value=/^gpt-[\\w.-]+$/]",
+        "message": "[OpenAI 모델] 모델 ID를 직접 쓰지 마세요. src/app/lib/ai/models.ts의 상수(OPENAI_TEXT_MODEL 등)를 쓰세요. 모델 종료 때 한 곳만 바꾸기 위해서입니다."
       }
     ]
   }

@@ -5,7 +5,7 @@
  * 한글 붙여쓰기로 등록한 판매처가 많아 한글 검색어가 결과가 더 잘 나온다.
  *
  * 비용:
- *  - gpt-4o-mini ~$0.0001~0.001/호출, max_tokens 100
+ *  - OPENAI_TEXT_MODEL(lib/ai/models.ts), 추론 끔, 출력 100토큰 — 호출당 $0.0001 안팎
  *  - 결과는 FragranceKoreanName 테이블에 저장 → 향수당 1회만 호출 (koreanName.ts)
  *
  * 안전망:
@@ -13,6 +13,7 @@
  *  - 변환 결과가 입력과 동일하면 빈 문자열 반환
  */
 import { openaiKey } from "@/src/app/lib/ai/openaiKey";
+import { OPENAI_TEXT_MODEL } from "@/src/app/lib/ai/models";
 
 const OPENAI_API = 'https://api.openai.com/v1/chat/completions';
 const TIMEOUT_MS = 8000;
@@ -79,13 +80,16 @@ export async function transliterateNameToKorean(name: string): Promise<string> {
       },
       signal: AbortSignal.timeout(TIMEOUT_MS),
       body: JSON.stringify({
-        model: 'gpt-4o-mini',
+        model: OPENAI_TEXT_MODEL,
+        // 추론 모델 — 켜 두면 추론 토큰이 100토큰 한도를 먼저 써서 답이 비고, 첫 토큰도 늦어진다
+        reasoning_effort: 'none',
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           { role: 'user', content: USER_PROMPT(trimmed) },
         ],
         response_format: { type: 'json_object' },
-        max_tokens: 100,
+        // 이 모델은 max_tokens를 거부한다
+        max_completion_tokens: 100,
         temperature: 0.1,
       }),
     });
