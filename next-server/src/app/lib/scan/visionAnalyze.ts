@@ -13,9 +13,10 @@
  *   - isConcentrationOnly 안전망: LLM이 부향률을 name으로 넣으면 코드에서 차단
  *   - rawText: 디버깅 + 향후 재구성용 (UI/계약 변경 없이 내부 보유)
  *
- * 모델 거부 시 gpt-4o-mini로 자동 fallback (정책 약간 다름, 비용 ~1/30).
+ * 모델 거부 시 OPENAI_TEXT_MODEL로 자동 fallback (모델은 lib/ai/models.ts).
  */
 import { openaiKey } from "@/src/app/lib/ai/openaiKey";
+import { OPENAI_TEXT_MODEL, OPENAI_VISION_MODEL } from "@/src/app/lib/ai/models";
 
 export interface VisionAnalysis {
   isFragrance: boolean;
@@ -82,8 +83,10 @@ async function callVisionOnce(
         },
       ],
       response_format: { type: "json_object" },
-      // rawText + 구조화 필드 5개 포함하므로 600 토큰
-      max_tokens: 600,
+      // rawText + 구조화 필드 5개 포함하므로 600 토큰. 추론 모델은 max_tokens를 거부해 이 이름을 쓴다
+      max_completion_tokens: 600,
+      // 추론 모델(대체 호출)만 추론을 끈다. 추론 모델이 아니면 이 값을 거부한다
+      ...(model === OPENAI_TEXT_MODEL ? { reasoning_effort: "none" } : {}),
       temperature: 0.1,
     }),
   });
@@ -211,7 +214,7 @@ function needsHighResRetry(r: VisionAnalysis): boolean {
 }
 
 /**
- * 모델 거부(refusal) 시 gpt-4o → gpt-4o-mini 자동 fallback.
+ * 모델 거부(refusal) 시 OPENAI_VISION_MODEL → OPENAI_TEXT_MODEL 자동 fallback.
  * detail 파라미터를 받아 low/high 양쪽 호출에서 재사용.
  */
 async function callWithRefusalFallback(
@@ -219,15 +222,15 @@ async function callWithRefusalFallback(
   detail: ImageDetail,
 ): Promise<VisionAnalysis> {
   try {
-    return await callVisionOnce(imageUrl, "gpt-4o", detail);
+    return await callVisionOnce(imageUrl, OPENAI_VISION_MODEL, detail);
   } catch (err) {
     if (!(err instanceof VisionRefusalError)) throw err;
     console.warn(
-      `[visionAnalyze] gpt-4o(${detail}) refused (${err.refusal}). Falling back to gpt-4o-mini...`,
+      `[visionAnalyze] ${OPENAI_VISION_MODEL}(${detail}) refused (${err.refusal}). Falling back to ${OPENAI_TEXT_MODEL}...`,
     );
   }
   try {
-    return await callVisionOnce(imageUrl, "gpt-4o-mini", detail);
+    return await callVisionOnce(imageUrl, OPENAI_TEXT_MODEL, detail);
   } catch (err) {
     if (err instanceof VisionRefusalError) {
       throw new Error(

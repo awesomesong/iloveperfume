@@ -7,10 +7,10 @@ import { enrichFragranceInfo } from "@/src/app/lib/scan/enrichInfo";
  * 등록용 향수 이미지 분석 (FormFragrance 에서 호출).
  *
  * 옵션 B 패턴 — 스캔 흐름과 통일된 2-stage pipeline:
- *   1) Vision OCR (gpt-4o → gpt-4o-mini fallback): brand + name 만 추출
+ *   1) Vision OCR (OPENAI_VISION_MODEL → OPENAI_TEXT_MODEL fallback, lib/ai/models.ts): brand + name 만 추출
  *      - max_tokens 400 (이전 800) — 응답 토큰 절반, 비용 ↓
  *      - "identify" 대신 OCR 톤 → refusal 감소
- *   2) LLM 보강 (gpt-4o-mini, 텍스트만): description + notes
+ *   2) LLM 보강 (OPENAI_TEXT_MODEL, 텍스트만): description + notes
  *      - 향수 지식 활용 → 정확도 ↑, hallucination 방지 프롬프트
  *      - 비용 $0.0001 (Vision의 1/50)
  *   3) slug 자동 생성 (코드, LLM 토큰 0)

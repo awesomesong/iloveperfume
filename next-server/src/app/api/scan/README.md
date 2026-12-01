@@ -29,12 +29,12 @@
 2. multipart 수신 → Cloudinary 업로드 (unsigned preset)
 3. **Vision OCR** (`visionAnalyze.ts`): `brand/name/concentration/size` 분리 추출
    - 1차 `detail="low"` → 결손 시 2차 `detail="high"` 재시도 (비용 최적화, [ADR-0002](../../../../docs/decisions/0002-vision-two-pass-ocr.md))
-   - `gpt-4o` 거부 시 `gpt-4o-mini` fallback
+   - `OPENAI_VISION_MODEL`(gpt-4o) 거부 시 `OPENAI_TEXT_MODEL` fallback — 모델은 `src/app/lib/ai/models.ts` 한 곳에서 바꾼다
    - 부향률을 name으로 잡으면 안전망 차단
 4. **자체 갤러리 매칭** (`findMatch.ts`): brand alias(한/영) + token 양방향 매칭
    - 게이트: `nameRaw ≥ 50`, `total ≥ 70`
 5. **24h 캐시 조회**: 같은 `brand+name`의 이전 `ScanResult` 있으면 `description/notes` 재사용
-6. description/notes 우선순위: **curated DB > 캐시 > `enrichInfo`** (gpt-4o-mini, 텍스트 LLM)
+6. description/notes 우선순위: **curated DB > 캐시 > `enrichInfo`** (`OPENAI_TEXT_MODEL`, 텍스트 LLM)
    - `enrichInfo`는 아는 향수만 채운다. LLM이 확신 없다고 답하면 `""`로 저장한다(추측한 설명을 남기지 않음)
    - DB 값 `null` = 아직 안 찾아봄(호출 실패 포함), `""` = 찾아봤지만 모름. `""`는 다시 묻지 않는다
 7. `ScanResult` 저장(한글 이름 음역과 병렬) → `scanId` 반환

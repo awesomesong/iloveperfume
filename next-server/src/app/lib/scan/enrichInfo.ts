@@ -1,10 +1,11 @@
 /**
  * brand + name 텍스트 → 향수 노트·설명 생성 (LLM 향수 지식 활용).
- * - gpt-4o-mini로 비용 최소화 ($0.0001/호출)
+ * - OPENAI_TEXT_MODEL(lib/ai/models.ts), 추론 끔 — 텍스트만이라 호출당 비용이 작다
  * - JSON 응답으로 안전 파싱
  * - LLM이 모르는 향수면 빈 응답 (hallucination 방지 프롬프트)
  */
 import { openaiKey } from "@/src/app/lib/ai/openaiKey";
+import { OPENAI_TEXT_MODEL } from "@/src/app/lib/ai/models";
 
 export interface EnrichedInfo {
   description: string;
@@ -98,13 +99,15 @@ export async function enrichFragranceInfo(
       Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: "gpt-4o-mini",
+      model: OPENAI_TEXT_MODEL,
+      reasoning_effort: "none",
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: userPrompt },
       ],
       response_format: { type: "json_object" },
-      max_tokens: 700,
+      // 이 모델은 max_tokens를 거부한다
+      max_completion_tokens: 700,
       temperature: 0.3,
     }),
   });

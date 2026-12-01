@@ -1,4 +1,5 @@
 import { openaiKey } from "@/src/app/lib/ai/openaiKey";
+import { OPENAI_TEXT_MODEL } from "@/src/app/lib/ai/models";
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/src/app/lib/session";
 
@@ -23,7 +24,8 @@ export async function POST(req: NextRequest) {
                 Authorization: `Bearer ${apiKey}`,
             },
             body: JSON.stringify({
-                model: "gpt-4o-mini",
+                model: OPENAI_TEXT_MODEL,
+                reasoning_effort: "none",
                 messages: [
                     {
                         role: "system",
@@ -35,7 +37,8 @@ export async function POST(req: NextRequest) {
                     },
                 ],
                 response_format: { type: "json_object" },
-                max_tokens: 20,
+                // 이 모델은 max_tokens를 거부한다
+                max_completion_tokens: 20,
                 temperature: 0,
             }),
         });
