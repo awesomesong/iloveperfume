@@ -59,7 +59,7 @@ const Notices = () => {
                 items={FILTERS}
                 value={filter}
                 onChange={setFilter}
-                ariaLabel="소식 분류"
+                ariaLabel="뉴스 소식 분류"
                 idPrefix={TAB_PREFIX}
                 panelId={PANEL_ID}
             />

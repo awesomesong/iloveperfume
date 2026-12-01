@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   }
   // 없는 향수 — 페이지가 notFound()로 404를 낸다
   return {
-    title: 'Fragrance',
+    title: '향수를 찾을 수 없어요',
     description: '향수 상세',
     openGraph: {
       title: 'Fragrance',
