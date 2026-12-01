@@ -57,6 +57,8 @@ export const formClassNames = {
     input: `${sharedTextStyle} ${fontLight} leading-[1.8] py-0 rounded-lg`,
     inputWrapper: textareaWrapper,
     innerWrapper: "gap-3",
+    // 안내 글자(예: 리뷰 글자 수 제한). 지정하지 않으면 HeroUI 기본 회색이 다크에서 대비 4.5:1에 못 미친다
+    description: "text-[12px] text-[var(--color-text-secondary)] mt-1",
   },
 } as const;
 
@@ -113,6 +115,8 @@ interface TextFieldControlledProps {
   disabled?: boolean;
   type?: string;
   placement?: "inside" | "outside" | "outside-left";
+  /** 입력할 수 있는 최대 글자 수 (서버도 같은 값으로 검사해야 실제로 막힌다) */
+  maxLength?: number;
 }
 
 type TextFieldProps<TFieldValues extends FieldValues = FieldValues> =
@@ -283,6 +287,7 @@ const TextFieldInner = <TFieldValues extends FieldValues = FieldValues>(
     minRows,
     className,
     placement,
+    maxLength,
   } = props;
 
   const isTextarea = minRows !== undefined;
@@ -309,6 +314,7 @@ const TextFieldInner = <TFieldValues extends FieldValues = FieldValues>(
     onCompositionStart,
     onCompositionEnd,
     isDisabled: disabled,
+    maxLength,
   };
 
   if (isTextarea) {
