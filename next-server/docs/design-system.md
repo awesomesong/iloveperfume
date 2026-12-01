@@ -406,6 +406,7 @@ import PointsLoading from "@/src/app/components/PointsLoading";
 | `text-black/40`·`text-white/40` 이하 글자 | lint |
 | `text-stone-*` `text-neutral-*` 등 임의 Tailwind 색 | lint |
 | 글자 대비 4.5:1 미달, 새 배경 토큰을 분류하지 않음 (4-1) | `npm test` (`globals.contrast.test.ts`) |
+| `dangerouslySetInnerHTML` — 채팅 메시지·향수 설명·리뷰·댓글은 회원이나 외부 사이트가 쓴 글이라 글자 그대로(`{text}`) 그린다. HTML로 그리면 `<script>`·`<img src=외부주소>`가 다른 사람 화면에서 동작한다 | lint (`react/no-danger`) |
 
 **사람이 확인한다** — 하나라도 해당하면 수정.
 

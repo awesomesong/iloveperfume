@@ -4,6 +4,7 @@
     "next/typescript"
   ],
   "rules": {
+    "react/no-danger": "error",
     "no-restricted-syntax": [
       "warn",
       {

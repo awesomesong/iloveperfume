@@ -93,7 +93,7 @@ const techStack = [
   { category: 'Animation', items: ['Framer Motion'] },
   {
     category: 'Editor · UI',
-    items: ['React Quill', 'react-select', 'DOMPurify', 'react-hot-toast'],
+    items: ['React Quill', 'react-select', 'react-hot-toast'],
   },
   { category: 'Utilities', items: ['Day.js', 'react-intersection-observer'] },
   { category: 'AI', items: ['OpenAI GPT-4', 'OpenAI Vision (이미지 분석)'] },

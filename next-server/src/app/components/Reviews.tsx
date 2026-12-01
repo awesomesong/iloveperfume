@@ -6,7 +6,7 @@ import {
 } from "@tanstack/react-query";
 import ILPUserAvatar from "./ILPUserAvatar";
 import { getFragranceReviews } from "@/src/app/lib/getFragranceReviews";
-import { Fragment, useEffect, useState, useMemo } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useInView } from "react-intersection-observer";
 import { FragranceReviewType } from "@/src/app/types/fragrance";
 import type {
@@ -30,7 +30,6 @@ import { ReviewsSkeleton } from "./FragranceSkeleton";
 import CircularProgress from "./CircularProgress";
 import StatusMessage from "./StatusMessage";
 import toast from "react-hot-toast";
-import DOMPurify from "dompurify";
 import EditableItemRow from "./EditableItemRow";
 
 type ReviewsProps = {
@@ -48,23 +47,6 @@ type ReviewsProps = {
 const Reviews = ({ id, name, user }: ReviewsProps) => {
   const queryClient = useQueryClient();
   const [editingId, setEditingId] = useState<string | null>(null);
-
-  // ✅ 리뷰 텍스트 sanitize 함수를 useMemo로 최적화
-  const sanitizeReviewText = useMemo(() => {
-    return (text: string) => {
-      if (typeof window === 'undefined') {
-        // SSR에서는 원본 텍스트 반환
-        return text || '';
-      }
-
-      try {
-        return DOMPurify.sanitize(text || '');
-      } catch (error) {
-        console.warn('DOMPurify 로드 실패:', error);
-        return text || '';
-      }
-    };
-  }, []);
 
   const { data, status, error, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteQuery({
@@ -257,7 +239,7 @@ const Reviews = ({ id, name, user }: ReviewsProps) => {
                           onCancel={() => setEditingId(null)}
                         />
                       }
-                      contentHtml={sanitizeReviewText(review?.text || "")}
+                      content={review?.text || ""}
                     />
                   ))}
               </li>

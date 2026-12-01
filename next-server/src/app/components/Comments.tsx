@@ -22,7 +22,6 @@ import CircularProgress from "./CircularProgress";
 import StatusMessage from "./StatusMessage";
 import toast from "react-hot-toast";
 import type { CommentPage } from "@/src/app/types/comments";
-import DOMPurify from "dompurify";
 import EditableItemRow from "./EditableItemRow";
 import ILPUserAvatar from "./ILPUserAvatar";
 
@@ -170,17 +169,6 @@ const Comments = ({ noticeId, user }: CommentsProps) => {
     }
   }, [inView, hasNextPage, fetchNextPage, isFetchingNextPage]);
 
-  const sanitizeText = useCallback((text: string) => {
-    if (typeof window === 'undefined') return text;
-    
-    try {
-      return DOMPurify.sanitize(text || '');
-    } catch (error) {
-      console.warn('DOMPurify 로드 실패:', error);
-      return text || '';
-    }
-  }, []);
-
   const commentsCount = useMemo(() => 
     data?.pages[0]?.find(
       (page): page is { commentsCount: number } => "commentsCount" in page
@@ -245,7 +233,7 @@ const Comments = ({ noticeId, user }: CommentsProps) => {
                           onCancel={() => setEditingId(null)}
                         />
                       }
-                      contentHtml={sanitizeText(comment?.text || "")}
+                      content={comment?.text || ""}
                     />
                   ))}
               </li>
