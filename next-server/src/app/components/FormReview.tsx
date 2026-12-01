@@ -10,6 +10,7 @@ import React, {
 import useComposition from "@/src/app/hooks/useComposition";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createFragranceReviews } from "@/src/app/lib/createFragranceReviews";
+import { REVIEW_MAX_LENGTH, REVIEW_TOO_LONG_MESSAGE } from "@/src/app/lib/reviewText";
 import { FragranceReviewsDataProps, FragranceReviewType } from "@/src/app/types/fragrance";
 import toast from "react-hot-toast";
 import {
@@ -192,6 +193,8 @@ const FormReview = ({
         onCompositionEnd={handleCompositionEnd}
         variant="underlined"
         minRows={1}
+        maxLength={REVIEW_MAX_LENGTH}
+        description={review.length >= REVIEW_MAX_LENGTH ? REVIEW_TOO_LONG_MESSAGE : undefined}
         classNames={formClassNames.textarea}
       />
       {stateReview && (
