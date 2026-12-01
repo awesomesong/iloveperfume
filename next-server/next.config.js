@@ -5,6 +5,34 @@
 // prerendering doesn't fail when the env var isn't injected by the CI runner.
 process.env.NEXTAUTH_URL = process.env.NEXTAUTH_URL || 'https://www.iloveperfume.co.kr';
 
+// Content-Security-Policy — 지금은 Report-Only(막지 않고 위반만 /api/csp-report로 보고)
+// 정적 헤더라 nonce를 못 쓴다. Next.js의 인라인 RSC 스크립트와 next-themes 스크립트 때문에 script-src에 'unsafe-inline'이 필요하다
+function buildCsp() {
+    const socket = new URL(process.env.NEXT_PUBLIC_SOCKET_URL || 'https://socket-server-muddy-shadow-6983.fly.dev');
+    const socketWs = `${socket.protocol === 'https:' ? 'wss:' : 'ws:'}//${socket.host}`;
+    const dev = process.env.NODE_ENV !== 'production';
+    return [
+        "default-src 'self'",
+        // 개발 서버는 eval로 모듈을 불러온다. Cloudinary 업로드 위젯(프로필 사진)은 스크립트를 직접 받는다
+        `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''} https://upload-widget.cloudinary.com`,
+        // 인라인 style 속성(HeroUI, framer-motion), Pretendard 글꼴 CSS
+        "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+        "font-src 'self' data: https://cdn.jsdelivr.net",
+        // 수집된 향수·뉴스 이미지는 원본 사이트 주소를 그대로 쓴다(호스트를 미리 알 수 없고, 뉴스 사이트는 http도 있음).
+        // blob:은 스캔 사진 미리보기
+        "img-src 'self' data: blob: https: http:",
+        "media-src 'self' blob:",
+        // 채팅 소켓 서버(polling + WebSocket), 채팅·소식 이미지 업로드(Cloudinary)
+        `connect-src 'self' ${socket.origin} ${socketWs} https://api.cloudinary.com`,
+        'frame-src https://upload-widget.cloudinary.com',
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'self'",
+        'report-uri /api/csp-report',
+    ].join('; ');
+}
+
 const nextConfig = {
     onDemandEntries: {
         // Keep pages in memory longer during dev to reduce route-change recompiles.
@@ -29,6 +57,10 @@ const nextConfig = {
     },
     async headers() {
         return [
+            {
+                source: '/:path*',
+                headers: [{ key: 'Content-Security-Policy-Report-Only', value: buildCsp() }],
+            },
             {
                 source: '/api/ai/:path*',
                 headers: [
