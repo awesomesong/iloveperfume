@@ -55,7 +55,7 @@ export function cleanName(title: string, brandNames: readonly string[] = []): st
 }
 
 /** 저장할 이미지 주소 — https만 받고, 상대 주소("//cdn…", "/img/…")는 제품 주소 기준으로 푼다 */
-function toImageUrls(images: readonly string[], pageUrl: string): string[] {
+export function toImageUrls(images: readonly string[], pageUrl: string): string[] {
   const urls = new Set<string>();
   for (const src of images) {
     try {
