@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { after } from 'next/server';
-import { getFragranceBySlugServer, getFragranceSlugsServer } from '@/src/app/lib/getFragrancesServer';
+import { getFragranceBySlugServer } from '@/src/app/lib/getFragrancesServer';
 import FragranceDetail from '@/src/app/components/fragrance/FragranceDetail';
 import { ensureKoreanName, getCachedKoreanName } from '@/src/app/lib/scan/koreanName';
 import { isLaunchArticleUrl } from '@/src/app/lib/arrivals/sourceStore';
@@ -8,11 +8,11 @@ import { isLaunchArticleUrl } from '@/src/app/lib/arrivals/sourceStore';
 // 향수 상세는 데이터 변경 빈도가 낮으므로 ISR로 캐싱 (1시간)
 export const revalidate = 3600;
 
-// 빌드 시 모든 향수 슬러그를 미리 정적 생성하고,
-// 이후 추가되는 향수는 첫 요청 시 on-demand 렌더링 후 ISR 캐시에 저장됨
+// 빌드 때는 상세 페이지를 미리 만들지 않는다 — 수백 개를 한꺼번에 만들면 DB 연결(connection_limit=1)을
+// 기다리다 P2024로 시간이 초과된다. 각 향수는 첫 요청 때 서버에서 렌더링해 ISR 캐시에 저장한다.
+// 빈 배열을 돌려줘야 이 경로가 동적이 아닌 ISR 경로로 남는다.
 export async function generateStaticParams() {
-  const slugs = await getFragranceSlugsServer();
-  return slugs.map((slug) => ({ id: slug }));
+  return [];
 }
 
 type Props = {
