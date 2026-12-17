@@ -101,7 +101,7 @@ open-pr
     feature.md       모양 정하기 → 확인 방법 먼저 → 구현 + 테스트
     refactor.md      동작을 테스트로 고정 → 빼기 먼저 → 작게 옮기기
     ui.md            docs/design-system.md → 레퍼런스 확인 → 시안 확인받기
-    open-pr.md       type(scope): subject 제목, 본문 Why / What changed / Verification
+    open-pr.md       커밋·PR 순서와 확인받을 때. 형식은 .github/pull_request_template.md
   verify.md          모든 플레이북의 마지막 단계: 실제로 확인하기
   tests.md           vitest 작성 규칙
   features/          기능 지도: blend.md, scan.md, news.md, chat.md (새 기능마다 한 장씩)
