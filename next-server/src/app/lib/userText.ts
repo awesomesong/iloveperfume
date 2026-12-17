@@ -4,6 +4,7 @@
  */
 export const USER_TEXT = {
   review: { max: 2000, emptyMessage: "리뷰를 입력해 주세요.", tooLongMessage: "리뷰는 2,000자까지 쓸 수 있어요." },
+  comment: { max: 500, emptyMessage: "댓글을 입력해 주세요.", tooLongMessage: "댓글은 500자까지 쓸 수 있어요." },
 } as const;
 
 export type UserTextKind = keyof typeof USER_TEXT;
