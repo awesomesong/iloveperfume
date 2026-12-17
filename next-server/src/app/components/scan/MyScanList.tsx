@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { resolveImageSrc } from '@/src/app/lib/imageSrc';
 import prisma from '@/prisma/db';
 import { formatNewsTime } from '@/src/app/utils/formatNewsTime';
 
@@ -46,7 +47,7 @@ export default async function MyScanList({ userEmail }: Props) {
                 <Link href={`/scan/result/${scan.id}`} className="scan-history__link">
                   <div className="scan-history__thumb">
                     <Image
-                      src={scan.imageUrl}
+                      {...resolveImageSrc(scan.imageUrl, { width: 480 })}
                       alt=""
                       fill
                       sizes="(max-width: 767px) 50vw, 240px"

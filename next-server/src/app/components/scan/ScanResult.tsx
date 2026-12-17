@@ -89,7 +89,7 @@ export default function ScanResult({ data, ownership, isLoggedIn }: Props) {
             <div className="absolute inset-0 animate-pulse bg-[var(--color-accent-pale)]" />
           )}
           <Image
-            src={imageUrl}
+            {...resolveImageSrc(imageUrl, { width: 900 })}
             alt={`${brand} ${name}`}
             fill
             sizes="(max-width: 1024px) 448px, 400px"

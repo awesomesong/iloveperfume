@@ -4,6 +4,8 @@ import Image, { ImageProps } from "next/image";
 import { useEffect, useState } from "react";
 import { resolveImageSrc } from "@/src/app/lib/imageSrc";
 
+const FALLBACK_SRC = "/image/error_404.png";
+
 const FallbackNextImage = ({
   src,
   alt,
@@ -16,13 +18,16 @@ const FallbackNextImage = ({
     setImgSrc(resolveImageSrc(src).src);
   }, [src]);
 
+  const failed = imgSrc === FALLBACK_SRC;
+
   return (
     <Image
       {...props}
       src={imgSrc}
       alt={alt}
-      unoptimized={opt.unoptimized}
-      onError={() => setImgSrc("/image/error_404.png")}
+      // 대체 그림은 변환 없이 그린다. 원본이 변환 한도 초과(402)로 실패했을 때 대체 그림도 같은 이유로 깨지지 않게
+      unoptimized={failed || opt.unoptimized}
+      onError={() => setImgSrc(FALLBACK_SRC)}
     />
   );
 };
