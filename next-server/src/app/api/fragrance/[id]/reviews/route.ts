@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/prisma/db";
 import { requireUser } from "@/src/app/lib/apiAuth";
 import { queueSocketEvents } from "@/src/app/lib/socketServer/emitSocketEvents";
-import { reviewTextError } from "@/src/app/lib/reviewText";
+import { userTextError } from "@/src/app/lib/userText";
 
 interface ParamsProp {
   params: Promise<{ id: string }>;
@@ -63,7 +63,7 @@ export async function POST(req: NextRequest, { params }: ParamsProp) {
     const { user } = auth;
 
     const { text } = await req.json();
-    const textError = reviewTextError(text);
+    const textError = userTextError(text, "review");
     if (textError) return NextResponse.json({ message: textError }, { status: 400 });
 
     const newReview = await prisma.fragranceReview.create({
