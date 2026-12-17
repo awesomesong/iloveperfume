@@ -6,6 +6,7 @@ import { useRef, useState, useEffect, useCallback, useMemo } from "react";
 import useComposition from "@/src/app/hooks/useComposition";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createNoticesComments } from "@/src/app/lib/createNoticesComments";
+import { USER_TEXT } from "@/src/app/lib/userText";
 import { CommentType } from "@/src/app/types/comments";
 import { Author } from "@/src/app/types/notice";
 import toast from "react-hot-toast";
@@ -199,6 +200,8 @@ const FormComment = ({
         onCompositionEnd={handleCompositionEnd}
         variant="underlined"
         minRows={1}
+        maxLength={USER_TEXT.comment.max}
+        description={comment.length >= USER_TEXT.comment.max ? USER_TEXT.comment.tooLongMessage : undefined}
         classNames={formClassNames.textarea}
       />
       {stateComment && (

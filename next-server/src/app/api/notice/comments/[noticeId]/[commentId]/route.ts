@@ -2,6 +2,7 @@ import { requireOwner } from '@/src/app/lib/apiAuth';
 import prisma from '../../../../../../../prisma/db';
 import { NextResponse } from "next/server";
 import { queueSocketEvents } from '@/src/app/lib/socketServer/emitSocketEvents';
+import { userTextError } from '@/src/app/lib/userText';
 
 interface ParamsProp {
     params: Promise<{
@@ -25,6 +26,8 @@ export async function PUT(
         if (!auth.ok) return auth.response;
 
         const { text } = await req.json();
+        const textError = userTextError(text, 'comment');
+        if (textError) return NextResponse.json({ message: textError }, { status: 400 });
 
         const updatedComment = await prisma.comment.update({
             where: { id: commentId },
