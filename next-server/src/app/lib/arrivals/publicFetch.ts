@@ -19,17 +19,28 @@ for (const [net, prefix] of [["::", 127], ["fc00::", 7], ["fe80::", 10], ["ff00:
 /** "::ffff:10.0.0.1"처럼 IPv4를 감싼 주소는 BlockList가 IPv4 규칙으로 본다 */
 const isPrivate = (address: string) => blocked.check(address, isIP(address) === 6 ? "ipv6" : "ipv4");
 
-async function assertPublic(url: URL): Promise<void> {
+/** DNS 조회는 스스로 중단되지 않으므로, 요청의 시간 제한이 되면 기다리기를 그만둔다 */
+function untilAborted<T>(task: Promise<T>, signal?: AbortSignal | null): Promise<T> {
+  if (!signal) return task;
+  return new Promise<T>((resolve, reject) => {
+    const abort = () => reject(signal.reason);
+    if (signal.aborted) abort();
+    signal.addEventListener("abort", abort, { once: true });
+    task.then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
+  });
+}
+
+async function assertPublic(url: URL, signal?: AbortSignal | null): Promise<void> {
   if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error(`허용하지 않는 주소 형식: ${url.protocol}`);
   const host = url.hostname.replace(/^\[|\]$/g, "");
-  const addresses = isIP(host) ? [host] : (await lookup(host, { all: true })).map((entry) => entry.address);
+  const addresses = isIP(host) ? [host] : (await untilAborted(lookup(host, { all: true }), signal)).map((entry) => entry.address);
   if (addresses.length === 0 || addresses.some(isPrivate)) throw new Error(`내부 주소라 요청하지 않음: ${host}`);
 }
 
 export async function publicFetch(url: string, init: RequestInit = {}): Promise<Response> {
   let current = new URL(url);
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-    await assertPublic(current);
+    await assertPublic(current, init.signal);
     const res = await fetch(current.href, { ...init, redirect: "manual" });
     const location = res.headers.get("location");
     if (res.status < 300 || res.status >= 400 || !location) return res;

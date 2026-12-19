@@ -45,3 +45,10 @@ it("끝없이 옮겨 다니면 멈춘다", async () => {
 
   await expect(publicFetch("https://a.com/1")).rejects.toThrow();
 });
+
+it("DNS가 답하지 않아도 정한 시간에 끝낸다", async () => {
+  dns.lookup.mockReturnValue(new Promise(() => {}));
+
+  await expect(publicFetch("https://a.com/", { signal: AbortSignal.timeout(50) })).rejects.toThrow(/timeout/i);
+  expect(fetch).not.toHaveBeenCalled();
+}, 1_000);
