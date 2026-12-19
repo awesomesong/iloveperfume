@@ -1,4 +1,4 @@
-import { COLLECT_BUDGET_MS, IMAGE_CHECK_BUDGET_MS, IMAGE_CHECK_END_MS, MAINTENANCE_BUDGET_MS, MAINTENANCE_START_LIMIT_MS, THIN_BODY_BUDGET_MS } from "./config";
+import { COLLECT_BUDGET_MS, IMAGE_CHECK_BUDGET_MS, IMAGE_CHECK_END_MS, MAINTENANCE_BUDGET_MS, MAINTENANCE_START_LIMIT_MS, PIPELINE_LLM_END_MS, THIN_BODY_BUDGET_MS } from "./config";
 import { collectArrivals, fillThinBodies } from "./collectArrivals";
 import { excludeExisting, filterByRules, pickForRun } from "./filterArrivals";
 import { describeArrivals } from "./describeArrivals";
@@ -51,7 +51,7 @@ export async function runArrivalsPipeline(
   const fresh = await excludeExisting(rules.kept);
   const { ready } = await fillThinBodies(pickForRun(fresh, now), Date.now() + THIN_BODY_BUDGET_MS);
   const candidates = [...ready, ...news.candidates];
-  const validation = await describeArrivals(candidates);
+  const validation = await describeArrivals(candidates, startedAt + PIPELINE_LLM_END_MS);
   const { rejected } = validation;
 
   // 기사에서 온 후보는 향수 이름이 이제 정해졌으므로 여기서 중복을 확인한다

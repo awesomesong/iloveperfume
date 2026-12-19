@@ -18,6 +18,7 @@ import {
   fetchText,
   isPast,
   isRateLimited,
+  isServerTrouble,
   notesPassage,
   parseProductPage,
   readSitemap,
@@ -71,11 +72,10 @@ export async function collectShopify(source: ArrivalSource, deadline: number): P
   for (let page = 1; page <= FEED_MAX_PAGES; page++) {
     // 목록을 일부만 읽으면 예전 제품이 빠져 "처음 등장한 날"이 틀어진다 — 이번 실행은 건너뛴다
     if (page > 1 && isPast(deadline)) throw new Error("상품 목록을 시간 안에 다 읽지 못함");
-    const result = await fetchShopifyProducts(source.host, page);
+    const result = await fetchShopifyProducts(source.host, page, deadline);
     if (!result.ok) {
-      // 첫 페이지를 못 읽으면 실패. 뒤 페이지에서 막히면 읽은 데까지 쓴다
-      if (page === 1) throw new Error(result.reason === "rateLimited" ? "상품 목록 요청 과다(429)" : "상품 목록을 읽지 못함");
-      break;
+      // 뒤 페이지에서 막혀도 실패다 — 일부만 쓰면 빠진 향수가 있는데도 채우기를 끝낸 것으로 기록한다
+      throw new Error(result.reason === "rateLimited" ? "상품 목록 요청 과다(429)" : `상품 목록 ${page}쪽을 읽지 못함`);
     }
     for (const product of result.products) {
       const raw = shopifyToRaw(source, product);
@@ -219,20 +219,27 @@ async function collectSitemap(source: ArrivalSource, store: SeenStore, now: Date
 /**
  * 상품 페이지를 차례로 열어 향수 단품인지 본다 — 신제품 수집과 기존 향수 채우기가 함께 쓴다.
  * 판정은 entry.perfume에 적고, 값이 바뀐 것을 changed로, 연 페이지 수를 opened로 돌려준다. 시간이 다 되거나 요청이 막히면 멈춘다(남은 주소는 다음에).
+ * 일시 오류(5xx)인 페이지는 판정하지 않고 troubled로 돌려준다. limit개를 열면 멈춘다.
  */
 async function openPages(
   source: ArrivalSource,
   queue: readonly SeenUrl[],
   deadline: number,
-): Promise<{ collected: RawArrival[]; changed: SeenUrl[]; opened: number }> {
+  limit = queue.length,
+): Promise<{ collected: RawArrival[]; changed: SeenUrl[]; opened: number; troubled: SeenUrl[] }> {
   const collected: RawArrival[] = [];
   const changed: SeenUrl[] = [];
+  const troubled: SeenUrl[] = [];
   let opened = 0;
   for (const [index, entry] of queue.entries()) {
-    if (isPast(deadline)) break;
+    if (isPast(deadline) || opened >= limit) break;
     if (index > 0) await sleep(REQUEST_GAP_MS);
-    const fetched = await fetchText(entry.url, "text/html");
+    const fetched = await fetchText(entry.url, "text/html", deadline);
     if (!fetched || isRateLimited(fetched.status)) break;
+    if (isServerTrouble(fetched.status)) {
+      troubled.push(entry);
+      continue;
+    }
 
     const page = fetched.status === 200 ? parseProductPage(entry.url, fetched.text) : null;
     const raw = page ? pageToRaw(source, page, entry.firstSeenAt) : null;
@@ -242,13 +249,16 @@ async function openPages(
     opened += 1;
     if (raw && perfume) collected.push(raw);
   }
-  return { collected, changed, opened };
+  return { collected, changed, opened, troubled };
 }
+
+/** 일시 오류(5xx)인 상품이 앞을 막지 않도록 더 준비해 두는 주소 수 */
+const TROUBLED_SPARE = 5;
 
 /**
  * 기존 향수 채우기용 — 기준선에 기록만 해 둔 상품 주소(처음 본 날을 모르는 것)를 limit개까지 열어 본다.
  * 아직 열어 보지 않은 주소와, 향수로 확인했지만 판정을 끝내지 못한 주소(앞선 실행이 중간에 실패한 경우)가 대상이다.
- * 이미 판정한 상품의 다른 용량 주소(urlStem이 같은 것)는 열지 않고 끝낸다.
+ * 이미 판정한 상품의 다른 용량 주소(urlStem이 같은 것)는 열지 않고 끝낸다. 대표 주소를 이번에 열지 못했으면 함께 남겨 둔다.
  * opened는 이번에 연 페이지 수, pending은 열지 못하고 남은 주소 수 — 0이면 이 사이트는 더 열 것이 없다.
  */
 export async function collectSitemapBacklog(
@@ -259,28 +269,48 @@ export async function collectSitemapBacklog(
 ): Promise<{ collected: RawArrival[]; opened: number; pending: number }> {
   const baseline = (await store.load(source.id)).filter((entry) => entry.firstSeenAt.getTime() === UNKNOWN_FIRST_SEEN.getTime());
   const unsaved = await store.unsaved(baseline.filter((entry) => entry.perfume).map((entry) => entry.url));
-  const judgedStems = new Set(baseline.filter((entry) => entry.perfume !== null && !unsaved.has(entry.url)).map((entry) => urlStem(entry.url)));
+  // 저장하지 못한 대표 주소가 있으면 그 상품은 끝난 것이 아니다 (다른 용량은 대표를 연 때 false로 적혀 있다)
+  const unsavedStems = new Set([...unsaved].map(urlStem));
+  const judgedStems = new Set(baseline.filter((entry) => entry.perfume !== null).map((entry) => urlStem(entry.url)).filter((stem) => !unsavedStems.has(stem)));
 
-  const queue: SeenUrl[] = [];
-  const marked: SeenChanges["marked"] = [];
+  /** 상품마다 하나씩 열어 볼 대표 주소 */
+  const products: SeenUrl[] = [];
+  /** 대표 주소가 따로 있는 다른 용량 주소 */
+  const siblings: SeenUrl[] = [];
   const waiting = baseline
     .filter((entry) => entry.perfume === null || unsaved.has(entry.url))
     .sort((a, b) => perfumeUrlScore(b.url) - perfumeUrlScore(a.url) || a.url.localeCompare(b.url));
   for (const entry of waiting) {
-    if (queue.length >= limit) break; // 뒤의 주소는 다음 묶음에서 본다
     const stem = urlStem(entry.url);
-    if (judgedStems.has(stem)) marked.push({ url: entry.url, perfume: false });
+    if (judgedStems.has(stem)) siblings.push(entry);
     else {
       judgedStems.add(stem);
-      queue.push(entry);
+      products.push(entry);
     }
   }
+  // 앞의 limit개가 오류면 이어서 열 주소 — 날마다 다른 곳에서 골라, 계속 오류 나는 상품이 뒤의 상품을 막지 않게 한다
+  const rest = products.slice(limit);
+  const start = rest.length > 0 ? (Math.floor(Date.now() / DAY_MS) * TROUBLED_SPARE) % rest.length : 0;
+  const queue = [...products.slice(0, limit), ...[...rest.slice(start), ...rest.slice(0, start)].slice(0, TROUBLED_SPARE)];
 
-  const skipped = marked.length;
-  const { collected, changed, opened } = await openPages(source, queue, deadline);
-  marked.push(...changed.map(({ url, perfume }) => ({ url, perfume: perfume === true })));
+  const { collected, changed, opened, troubled } = await openPages(source, queue, deadline, limit);
+  const openedNow = new Set(queue.slice(0, opened + troubled.length).filter((entry) => !troubled.includes(entry)));
+  const unopened = products.filter((entry) => !openedNow.has(entry));
+  const unopenedStems = new Set(unopened.map((entry) => urlStem(entry.url)));
+  const finished = siblings.filter((entry) => !unopenedStems.has(urlStem(entry.url)));
+  let pending = waiting.length - opened - finished.length;
+  // 사이트는 열리는데 남은 상품만 오류면 그 상품의 문제다 — 끝낸 것으로 적지 않으면 이 사이트의 채우기가 영영 끝나지 않는다
+  const left = [...troubled, ...siblings.filter((entry) => !finished.includes(entry))];
+  if (troubled.length > 0 && unopened.length === troubled.length && (await fetchText(`https://${source.host}/`, "text/html"))?.status === 200) {
+    finished.push(...left);
+    pending = 0;
+  }
+  const marked: SeenChanges["marked"] = [
+    ...finished.map(({ url }) => ({ url, perfume: false })),
+    ...changed.map(({ url, perfume }) => ({ url, perfume: perfume === true })),
+  ];
   await store.save(source.id, { added: [], marked, baseline: false });
-  return { collected, opened, pending: waiting.length - skipped - opened };
+  return { collected, opened, pending };
 }
 
 // ───────── 짧은 소개문 보충 ─────────
@@ -288,7 +318,7 @@ export async function collectSitemapBacklog(
 /**
  * 소개문이 짧은 후보는 상품 페이지에서 소개문(구조화 데이터)과 노트 주변 글을 읽어 보충한다.
  * - ready: 소개문이 충분한 후보 (원래 충분했거나 보충된 것)
- * - unread: 시간이 다 되거나 요청이 막혀 아직 읽지 못한 후보 — 다음에 다시 본다
+ * - unread: 시간이 다 되거나 요청이 막혀(일시 오류 포함) 아직 읽지 못한 후보 — 다음에 다시 본다
  * 읽고도 짧은 후보는 어느 쪽에도 넣지 않는다(근거가 없어 등록하지 않는다). 출시 기사 후보는 건드리지 않는다.
  */
 export async function fillThinBodies(
@@ -297,21 +327,23 @@ export async function fillThinBodies(
 ): Promise<{ ready: ArrivalCandidate[]; unread: ArrivalCandidate[] }> {
   const ready: ArrivalCandidate[] = [];
   const unread: ArrivalCandidate[] = [];
-  let blocked = false;
+  /** 요청을 막은 사이트 — 다른 브랜드의 사이트는 계속 읽는다 */
+  const blocked = new Set<string>();
   let fetches = 0;
   for (const candidate of candidates) {
     if (candidate.article || effectiveTextLength(candidate.bodyText) >= MIN_BODY_LENGTH) {
       ready.push(candidate);
       continue;
     }
-    if (blocked || isPast(deadline)) {
+    const { host } = new URL(candidate.officialUrl);
+    if (blocked.has(host) || isPast(deadline)) {
       unread.push(candidate);
       continue;
     }
     if (fetches++ > 0) await sleep(REQUEST_GAP_MS);
-    const fetched = await fetchText(candidate.officialUrl, "text/html");
-    if (!fetched || isRateLimited(fetched.status)) {
-      blocked = true;
+    const fetched = await fetchText(candidate.officialUrl, "text/html", deadline);
+    if (!fetched || isRateLimited(fetched.status) || isServerTrouble(fetched.status)) {
+      blocked.add(host);
       unread.push(candidate);
       continue;
     }

@@ -1,5 +1,6 @@
 import { gunzipSync } from "node:zlib";
 import { DESKTOP_USER_AGENT, FEED_PAGE_SIZE, FEED_TIMEOUT_MS } from "./config";
+import { publicFetch } from "./publicFetch";
 import { EMPTY_ROBOTS, isPathAllowed, parseRobots, type RobotsRules } from "./robots";
 import { htmlToText } from "./text";
 
@@ -15,21 +16,39 @@ export const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve
 /** 요청 과다 — 탈락이 아니라 "나중에 다시"로 다룬다 */
 export const isRateLimited = (status: number) => status === 429;
 
-export async function fetchText(url: string, accept = "*/*"): Promise<Fetched | null> {
+/** 사이트의 일시 오류 — 페이지 내용을 판단할 근거가 아니므로 나중에 다시 읽는다 */
+export const isServerTrouble = (status: number) => status >= 500 || status === 408;
+
+/** 응답 하나의 크기 한도(압축을 푼 크기에도 적용) — 사이트맵 표준의 파일 크기 한도와 같다 */
+export const MAX_BODY_BYTES = 50 * 1024 * 1024;
+
+async function readBody(res: Response): Promise<Buffer> {
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  // 중간에 던지면 for await가 스트림을 닫아 나머지를 받지 않는다
+  for await (const chunk of (res.body ?? []) as unknown as AsyncIterable<Uint8Array>) {
+    size += chunk.length;
+    if (size > MAX_BODY_BYTES) throw new Error("응답이 너무 큼");
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
+}
+
+/** deadline을 주면 그 시각까지만 기다린다 — 느린 응답 하나가 뒤 단계(LLM·저장)의 시간을 쓰지 않게 */
+export async function fetchText(url: string, accept = "*/*", deadline = Infinity): Promise<Fetched | null> {
   try {
-    const res = await fetch(url, {
+    const res = await publicFetch(url, {
       // Accept-Language가 있으면 스토어가 요청 IP의 국가용 목록으로 줄여서 응답한다(DEDCOOL: 181건 → 152건).
       // fetch가 기본값("*")을 붙이지 않도록 빈 값으로 보내 스토어의 기본 목록을 받는다.
       headers: { "User-Agent": DESKTOP_USER_AGENT, Accept: accept, "Accept-Language": "" },
-      redirect: "follow",
       cache: "no-store",
-      signal: AbortSignal.timeout(FEED_TIMEOUT_MS),
+      signal: AbortSignal.timeout(Math.max(1, Math.min(FEED_TIMEOUT_MS, deadline - Date.now()))),
     });
-    const buffer = Buffer.from(await res.arrayBuffer());
+    const buffer = await readBody(res);
     const gzipped = buffer[0] === 0x1f && buffer[1] === 0x8b;
     return {
       status: res.status,
-      text: (gzipped ? gunzipSync(buffer) : buffer).toString("utf8"),
+      text: (gzipped ? gunzipSync(buffer, { maxOutputLength: MAX_BODY_BYTES }) : buffer).toString("utf8"),
       contentType: res.headers.get("content-type") ?? "",
     };
   } catch {
@@ -361,7 +380,7 @@ export async function readSitemap(host: string, robots: RobotsRules, options: Si
     visited.add(url);
     files += 1;
 
-    const fetched = await fetchText(url, "application/xml,text/xml,*/*");
+    const fetched = await fetchText(url, "application/xml,text/xml,*/*", options.deadline);
     if (fetched && isRateLimited(fetched.status)) {
       return { productUrls: [...productUrls], totalUrls, rateLimited: true, incomplete: true };
     }
@@ -421,8 +440,8 @@ export type ShopifyPage =
   | { ok: false; reason: "rateLimited" | "unavailable" };
 
 /** Shopify 스토어의 상품 목록 한 페이지 (/products.json) */
-export async function fetchShopifyProducts(host: string, page: number): Promise<ShopifyPage> {
-  const fetched = await fetchText(`https://${host}/products.json?limit=${FEED_PAGE_SIZE}&page=${page}`, "application/json");
+export async function fetchShopifyProducts(host: string, page: number, deadline?: number): Promise<ShopifyPage> {
+  const fetched = await fetchText(`https://${host}/products.json?limit=${FEED_PAGE_SIZE}&page=${page}`, "application/json", deadline);
   if (fetched && isRateLimited(fetched.status)) return { ok: false, reason: "rateLimited" };
   if (!fetched || fetched.status !== 200 || !fetched.contentType.includes("json")) return { ok: false, reason: "unavailable" };
   try {

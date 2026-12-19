@@ -441,7 +441,8 @@ export function validateDescriptions(
 }
 
 /** 후보 제품이 향수 단품인지 판정하고 한국어 소개·노트를 작성한다 (OpenAI 1회 호출) */
-export async function describeArrivals(all: ArrivalCandidate[]): Promise<ValidationResult> {
+/** deadline을 주면 그 시각까지만 LLM 답을 기다린다 */
+export async function describeArrivals(all: ArrivalCandidate[], deadline = Infinity): Promise<ValidationResult> {
   // 열리는 사진이 하나도 없는 향수는 게시하지 않으므로 LLM에도 넘기지 않는다
   const retry = await keepOpenImages(all);
   const candidates = all.filter((candidate) => candidate.images.length > 0);
@@ -487,7 +488,7 @@ export async function describeArrivals(all: ArrivalCandidate[]): Promise<Validat
       ],
     }),
     cache: "no-store",
-    signal: AbortSignal.timeout(OPENAI_TIMEOUT_MS),
+    signal: AbortSignal.timeout(Math.max(1, Math.min(OPENAI_TIMEOUT_MS, deadline - Date.now()))),
   });
 
   if (!res.ok) {

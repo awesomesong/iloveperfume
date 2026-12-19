@@ -183,19 +183,29 @@ export async function loadClosedBrands(): Promise<ClosedBrand[]> {
 
 export const newsStore: NewsStore = {
   async seenArticles(sourceIds) {
-    const rows = await prisma.arrivalSeenUrl.findMany({ where: { sourceId: { in: sourceIds }, article: true }, select: { url: true } });
+    const rows = await prisma.arrivalSeenUrl.findMany({ where: { sourceId: { in: sourceIds }, article: true, perfume: { not: null } }, select: { url: true } });
     return new Set(rows.map((row) => row.url));
   },
   unsaved: seenStore.unsaved,
 };
 
-/** 판단을 끝낸 기사를 기록한다 — 다음 실행에서 다시 읽지 않는다 */
+/** 공식 페이지 검색이 한 번 실패한 판매처 주소 (perfume = null) */
+export async function loadFailedSearches(sourceIds: string[]): Promise<Set<string>> {
+  const rows = await prisma.arrivalSeenUrl.findMany({ where: { sourceId: { in: sourceIds }, article: true, perfume: null }, select: { url: true } });
+  return new Set(rows.map((row) => row.url));
+}
+
+/** 판단을 끝낸 기사를 기록한다 — 다음 실행에서 다시 읽지 않는다. 한 번 실패로 적어 둔 주소는 이번 결과로 고친다 */
 export async function recordArticles(outcomes: readonly NewsOutcome[]): Promise<void> {
   if (outcomes.length === 0) return;
   await prisma.arrivalSeenUrl.createMany({
     data: outcomes.map(({ sourceId, url, saved, publishedAt }) => ({ sourceId, url, perfume: saved, firstSeenAt: publishedAt, article: true })),
     skipDuplicates: true,
   });
+  for (const perfume of [true, false]) {
+    const urls = outcomes.filter((outcome) => outcome.saved === perfume).map((outcome) => outcome.url);
+    if (urls.length > 0) await prisma.arrivalSeenUrl.updateMany({ where: { url: { in: urls }, article: true, perfume: null }, data: { perfume } });
+  }
 }
 
 /** 수집된 향수의 출처 주소가 출시 기사인지 (화면에서 "공식 사이트"와 구분해 적는 데 쓴다) */

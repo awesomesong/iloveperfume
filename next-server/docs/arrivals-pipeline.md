@@ -26,7 +26,9 @@ Vercel Cron (vercel.json, 매일 01:00 UTC = 10:00 KST)
 브랜드명·공식 URL·이미지·날짜는 공식 사이트에서 코드가 가져오므로 LLM이 틀리게 만들 수 없다.
 LLM이 쓰는 것은 이름 표기(제목과 대조)와 소개문뿐이다. 노트는 LLM이 원문에서 이름을 골라내기만 하고, 한국어 표기는 코드가 정한다(아래 "노트 번역 규칙").
 
-크론 실행 시간 제한(60초) 때문에 단계마다 시간 한도가 있다: 수집 14초(`COLLECT_BUDGET_MS`), 사진 확인 5초(`IMAGE_CHECK_BUDGET_MS`), 수집 대상 관리는 28초 안에 앞 단계가 끝났을 때만 22초(`MAINTENANCE_*`). 한도를 넘긴 일은 버리지 않고 다음 실행에서 이어서 한다.
+크론 실행 시간 제한(60초) 때문에 단계마다 시간 한도가 있다: 수집 14초(`COLLECT_BUDGET_MS`), 소개문 작성은 시작 52초까지(`PIPELINE_LLM_END_MS`), 사진 확인 5초(`IMAGE_CHECK_BUDGET_MS`), 수집 대상 관리는 28초 안에 앞 단계가 끝났을 때만 22초(`MAINTENANCE_*`). 한도를 넘긴 일은 버리지 않고 다음 실행에서 이어서 한다.
+
+사이트의 일시 오류(5xx·408)는 "향수 아님"이나 "소개문 없음"으로 적지 않고 다음에 다시 읽는다. Shopify 상품 목록은 뒤 페이지 하나라도 못 읽으면 그 사이트의 이번 실행을 실패로 본다. 기존 향수 채우기에서 사이트 홈은 열리는데 남은 상품만 모두 오류면, 그 상품은 끝낸 것으로 적는다(채우기가 영영 끝나지 않는 것을 막는다).
 
 ## 소개문이 짧은 상품 (`fillThinBodies`)
 
@@ -54,6 +56,7 @@ LLM이 쓰는 것은 이름 표기(제목과 대조)와 소개문뿐이다. 노�
 | `awareness.ts` | 브랜드의 국내 인지도 측정(네이버 블로그 글 수) |
 | `text.ts` | 글자 처리 공용 함수 — 악센트 제거, 비교용 키, 글 길이(한·중·일 보정), HTML → 일반 텍스트 |
 | `perfumeSignals.ts` | 향수 단품 판별 규칙 하나 — 수집 필터·사이트 판정·판매처 브랜드 찾기가 모두 이것을 쓴다 |
+| `publicFetch.ts` | 밖에서 받은 주소로 보내는 요청 — 내부망 주소는 막고, 옮겨 간 주소도 단계마다 확인한다 |
 | `robots.ts` · `siteData.ts` | 외부 사이트 읽기 — robots.txt, 사이트맵, 상품 페이지(JSON-LD·Open Graph), Shopify 상품 목록 |
 | `collectArrivals.ts` | 수집 (SHOPIFY·SITEMAP 공용 결과 형식) |
 | `filterArrivals.ts` | 규칙 필터, 이름 정리(`cleanName`), DB 중복 제외 |
@@ -176,7 +179,7 @@ Vercel Cron (매일 03:00 UTC) ─▶ GET /api/cron/perfume-retailer   (= /api/c
   loadClosedBrands     수집 중인 공식 사이트가 없는 브랜드 (출시 기사 경로와 같은 대상)
   판매처 상품 페이지     하루 8개를 고르게 뽑아 연다 — 대상 브랜드의 향수 단품만 남긴다(세트·소용량·"센츠" 샘플 제외)
   excludeExisting      이미 등록된 향수면 검색하지 않는다
-  findOfficialPage     웹 검색 1회 — 그 브랜드의 공식 도메인으로만 제한(allowed_domains)해 공식 상품 페이지의 제품명·주소·향 설명·노트를 원문 그대로 가져온다
+  findOfficialPage     웹 검색 1회(크론은 하루 2건까지, `RETAILER_SEARCHES_PER_RUN`) — 그 브랜드의 공식 도메인으로만 제한(allowed_domains)해 공식 상품 페이지의 제품명·주소·향 설명·노트를 원문 그대로 가져온다
   describeArrivals → saveAsFragrances   가져온 글을 공식 사이트 소개문과 똑같이 다룬다 (글에 없는 노트는 버린다)
   판매처 주소 기록       판정을 끝낸 판매처 주소를 ArrivalSeenUrl(article = true)에 적어 다시 검색하지 않는다
 ```
@@ -185,9 +188,9 @@ Vercel Cron (매일 03:00 UTC) ─▶ GET /api/cron/perfume-retailer   (= /api/c
 - 한계: 코드는 "공식 도메인만 검색했다"는 것까지 확인한다. 검색 모델이 페이지 글을 정확히 옮겼는지는 대조하지 못한다(공식 사이트 수집은 코드가 원문을 직접 읽는다).
 - `Fragrance.officialUrl`은 공식 상품 페이지 주소다. 이미지는 판매처 이미지를 링크한다(공식 이미지는 읽을 수 없다).
 - 등록부의 사이트가 패션 사이트인 브랜드(프라다 — 향수는 prada-beauty.com)는 공식 페이지를 못 찾아 등록되지 않는다.
-- 비용: 향수 1건당 웹 검색 1회(입력 약 12,000토큰) + 소개문 작성. 한 번 판정한 향수는 다시 검색하지 않는다.
+- 비용: 향수 1건당 웹 검색 1회(입력 약 12,000토큰) + 소개문 작성. 한 번 판정한 향수는 다시 검색하지 않는다. 검색이 시간 초과되거나 작성을 끝내지 못하면 한 번만 더 검색한다(`ArrivalSeenUrl.perfume = null`로 적어 둔다). OpenAI가 요청을 거절한 경우(한도·키)는 횟수에 넣지 않는다.
 - 2026-11-25 시험: 공식 도메인 제한 검색 15건 모두 공식 페이지에서 노트를 찾았다. 임시 DB에서 판매처 페이지 30개 → 대상 향수 4건 → 공식 페이지 3건 → 2건 저장(나머지는 이름 대조 탈락·공식 페이지 없음).
-- 한꺼번에: `curl -H "Authorization: Bearer $CRON_SECRET" "http://localhost:3001/api/cron/perfume-arrivals?backfill=retailer&limit=200"` (`limit` = 열어 볼 판매처 상품 페이지 수, `&dryRun=1`이면 저장하지 않는다)
+- 한꺼번에: `curl -H "Authorization: Bearer $CRON_SECRET" "http://localhost:3001/api/cron/perfume-arrivals?backfill=retailer&limit=200"` (`limit` = 열어 볼 판매처 상품 페이지 수이자 웹 검색 최대 수, `&dryRun=1`이면 저장하지 않는다)
 
 ## 한국 판매 기준
 
