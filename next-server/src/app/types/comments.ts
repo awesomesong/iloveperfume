@@ -1,4 +1,4 @@
-import type { Author } from "@/src/app/types/notice";
+import type { PublicAuthor } from "@/src/app/lib/author";
 
 /**
  * 댓글 타입
@@ -8,9 +8,8 @@ export type CommentType = {
   text: string;
   createdAt: string | Date;
   updatedAt: string | Date;
-  authorEmail: string | null;
   noticeId: string | null;
-  author: Author;
+  author: PublicAuthor | null;
 };
 
 /**

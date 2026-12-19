@@ -9,6 +9,7 @@ import React, {
 } from "react";
 import useComposition from "@/src/app/hooks/useComposition";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { PublicAuthor } from "@/src/app/lib/author";
 import { createFragranceReviews } from "@/src/app/lib/createFragranceReviews";
 import { USER_TEXT } from "@/src/app/lib/userText";
 import { FragranceReviewsDataProps, FragranceReviewType } from "@/src/app/types/fragrance";
@@ -69,6 +70,9 @@ const FormReview = ({
     }
   }, [autoFocus]);
 
+  // 공개 응답과 같은 모양 — 이메일은 넣지 않는다
+  const author: PublicAuthor = { id: user.id, name: user.name, image: user.image };
+
   const { mutate: createFragranceReviewsMutation } = useMutation({
     mutationFn: createFragranceReviews,
     onMutate: async ({ id, text }) => {
@@ -86,13 +90,7 @@ const FormReview = ({
         text,
         createdAt: new Date(),
         updatedAt: new Date(),
-        authorEmail: user.email ?? null,
-        author: {
-          id: user.id,
-          name: user.name ?? "",
-          email: user.email ?? "",
-          image: user.image ?? null,
-        },
+        author,
       };
       prependReview(queryClient, id, optimistic);
 
@@ -102,7 +100,7 @@ const FormReview = ({
       if (!ctx?.optimisticId) return;
       replaceReviewById(queryClient, id, ctx.optimisticId, {
         ...newData.newReview,
-        author: user,
+        author,
       });
       // 다른 사용자 화면 반영은 API가 저장 후 소켓 서버로 직접 보낸다
     },

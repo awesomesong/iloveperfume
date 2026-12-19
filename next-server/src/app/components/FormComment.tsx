@@ -5,10 +5,10 @@ import { formInputLayout } from "./formLayoutClasses";
 import { useRef, useState, useEffect, useCallback, useMemo } from "react";
 import useComposition from "@/src/app/hooks/useComposition";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { PublicAuthor } from "@/src/app/lib/author";
 import { createNoticesComments } from "@/src/app/lib/createNoticesComments";
 import { USER_TEXT } from "@/src/app/lib/userText";
 import { CommentType } from "@/src/app/types/comments";
-import { Author } from "@/src/app/types/notice";
 import toast from "react-hot-toast";
 import {
   prependNoticeCommentFirstPage,
@@ -60,12 +60,11 @@ const FormComment = ({
     useComposition();
 
   // ✅ author 객체를 useMemo로 최적화 (중복 제거)
-  const authorData: Author = useMemo(() => ({
+  const authorData: PublicAuthor = useMemo(() => ({
     id: user?.id ?? "",
     name: user?.name ?? "",
-    email: user?.email ?? "",
     image: user?.image ?? "",
-  }), [user?.id, user?.name, user?.email, user?.image]);
+  }), [user?.id, user?.name, user?.image]);
 
   // useMutation을 사용한 낙관적 업데이트
   const { mutate: createCommentMutation } = useMutation({
@@ -80,7 +79,6 @@ const FormComment = ({
         text,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
-        authorEmail: user.email ?? null,
         author: authorData, // ✅ 재사용
       };
 

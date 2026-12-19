@@ -1,4 +1,5 @@
 import { requireOwner } from '@/src/app/lib/apiAuth';
+import { PUBLIC_COMMENT_SELECT } from '@/src/app/lib/author';
 import prisma from '../../../../../../../prisma/db';
 import { NextResponse } from "next/server";
 import { queueSocketEvents } from '@/src/app/lib/socketServer/emitSocketEvents';
@@ -35,24 +36,7 @@ export async function PUT(
                 text,
                 updatedAt: new Date(),
             },
-            select: {
-                id: true,
-                text: true,
-                authorEmail: true,
-                createdAt: true,
-                updatedAt: true,
-                noticeId: true,
-                author: {
-                    select: {
-                        id: true,
-                        name: true,
-                        email: true,
-                        image: true,
-                        profileImage: true,
-                        role: true,
-                    }
-                },
-            }
+            select: PUBLIC_COMMENT_SELECT,
         });
 
         // 다른 접속자 화면에 수정 반영 (수정한 사람 화면은 이미 반영함)

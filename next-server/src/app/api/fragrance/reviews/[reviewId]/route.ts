@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/prisma/db";
 import { requireOwner } from "@/src/app/lib/apiAuth";
+import { PUBLIC_REVIEW_SELECT } from "@/src/app/lib/author";
 import { queueSocketEvents } from "@/src/app/lib/socketServer/emitSocketEvents";
 import { userTextError } from "@/src/app/lib/userText";
 
@@ -27,6 +28,7 @@ export async function PUT(req: NextRequest, { params }: ParamsProp) {
     const updateReview = await prisma.fragranceReview.update({
       where: { id: reviewId },
       data: { text, updatedAt: new Date() },
+      select: PUBLIC_REVIEW_SELECT,
     });
 
     // 다른 접속자 화면에 수정 반영 (수정한 사람 화면은 이미 반영함)

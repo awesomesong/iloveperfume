@@ -1,12 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { useQueryClient, InfiniteData } from '@tanstack/react-query';
 
+import { canEditAuthored, type PublicAuthor } from '@/src/app/lib/author';
 import { deleteFragrance } from '@/src/app/lib/deleteFragrance';
 import { fragranceDetailKey, fragranceListKey } from '@/src/app/lib/react-query/fragranceCache';
 import type { FragranceWithAuthor } from '@/src/app/types/fragrance';
@@ -17,7 +18,7 @@ type Props = {
   slug: string;
   brand: string;
   name: string;
-  authorEmail: string | null;
+  author?: PublicAuthor | null;
 };
 
 export default function FragranceActionBarClient({
@@ -25,19 +26,15 @@ export default function FragranceActionBarClient({
   slug,
   brand,
   name,
-  authorEmail,
+  author,
 }: Props) {
   const { data: session } = useSession();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // 수집된 향수는 작성자가 없다(authorEmail null) — 그 경우에도 관리자는 수정·삭제할 수 있다
-  const hasEditPermission = useMemo(() => {
-    if (!session?.user?.email) return false;
-    if (session.user.role === 'admin') return true;
-    return !!authorEmail && session.user.email === authorEmail;
-  }, [session?.user?.email, session?.user?.role, authorEmail]);
+  // 수집된 향수는 작성자가 없다(author null) — 그 경우에도 관리자는 수정·삭제할 수 있다
+  const hasEditPermission = canEditAuthored(session?.user, author);
 
   const handleDelete = async () => {
     const confirmed = confirm(`"${brand} ${name}" 향수를 삭제하겠습니까?`);

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/prisma/db";
 import { requireUser } from "@/src/app/lib/apiAuth";
+import { PUBLIC_REVIEW_SELECT } from "@/src/app/lib/author";
 import { queueSocketEvents } from "@/src/app/lib/socketServer/emitSocketEvents";
 import { userTextError } from "@/src/app/lib/userText";
 
@@ -24,24 +25,7 @@ export async function GET(req: NextRequest, { params }: ParamsProp) {
       ...(cursor && { cursor: { id: cursor } }),
       take: limit,
       skip: cursor ? 1 : 0,
-      select: {
-        id: true,
-        text: true,
-        authorEmail: true,
-        createdAt: true,
-        updatedAt: true,
-        fragranceSlug: true,
-        author: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            image: true,
-            profileImage: true,
-            role: true,
-          },
-        },
-      },
+      select: PUBLIC_REVIEW_SELECT,
     });
 
     return NextResponse.json({ reviews, reviewsCount }, { status: 200 });
@@ -72,9 +56,7 @@ export async function POST(req: NextRequest, { params }: ParamsProp) {
         text,
         authorEmail: user.email,
       },
-      include: {
-        author: { select: { id: true, name: true, email: true, image: true, profileImage: true, role: true } },
-      },
+      select: PUBLIC_REVIEW_SELECT,
     });
 
     // 다른 접속자 화면에 새 리뷰 반영 (작성자 화면은 이미 반영함)

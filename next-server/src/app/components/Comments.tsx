@@ -4,8 +4,9 @@ import {
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query";
+import { canEditAuthored } from "@/src/app/lib/author";
 import { getNoticesComments } from "@/src/app/lib/getNoticesComments";
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useInView } from "react-intersection-observer";
 import { CommentType, UpdateCommentResponse } from "@/src/app/types/comments";
 import { updateNoticesComments } from "@/src/app/lib/updateNoticesComments";
@@ -39,12 +40,6 @@ type CommentsProps = {
 const Comments = ({ noticeId, user }: CommentsProps) => {
   const queryClient = useQueryClient();
   const [editingId, setEditingId] = useState<string | null>(null);
-
-
-  // ✅ 권한 체크를 useMemo로 최적화
-  const canEditComment = useCallback((comment: CommentType) => {
-    return user?.role === "admin" || user?.email === comment.author?.email;
-  }, [user?.role, user?.email]);
 
   const { data, status, error, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteQuery({
@@ -202,7 +197,7 @@ const Comments = ({ noticeId, user }: CommentsProps) => {
                       authorName={comment.author?.name}
                       authorImage={comment.author?.image}
                       createdAt={comment.createdAt}
-                      canEdit={canEditComment(comment)}
+                      canEdit={canEditAuthored(user, comment.author)}
                       isEditing={editingId === comment.id}
                       isUpdating={isUpdatingComment}
                       onStartEdit={() => setEditingId(comment.id)}
