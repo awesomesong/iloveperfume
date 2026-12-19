@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
-import { REVIEW_MAX_LENGTH, REVIEW_TOO_LONG_MESSAGE } from "@/src/app/lib/reviewText";
+import { USER_TEXT } from "@/src/app/lib/userText";
+
+const { max: REVIEW_MAX_LENGTH, tooLongMessage: REVIEW_TOO_LONG_MESSAGE } = USER_TEXT.review;
 
 /**
  * 리뷰 글 길이 제한(2,000자)을 서버가 지키는지 본다.

@@ -2,8 +2,7 @@
 import { useState, ChangeEvent, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, Controller } from "react-hook-form";
-import Image from "next/image";
-import { resolveImageSrc } from "@/src/app/lib/imageSrc";
+import FallbackNextImage from "@/src/app/components/FallbackNextImage";
 import { useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import { FormSubmitActions } from "./Button";
@@ -390,11 +389,11 @@ const FormFragrance = ({ id, isEdit, initialData }: FormFragranceProps) => {
                                     )}
                                     onClick={() => selectImage(i)}
                                 >
-                                    <Image
+                                    <FallbackNextImage
                                         src={img.src}
                                         alt={img.name}
                                         fill
-                                        unoptimized={resolveImageSrc(img.src).unoptimized}
+                                        cdnWidth={480}
                                         className="object-cover"
                                     />
                                     <button

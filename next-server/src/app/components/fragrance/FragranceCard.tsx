@@ -25,6 +25,7 @@ const FragranceCard = ({ slug, brand, name, image, children }: Props) => (
                 {image && (
                     <FallbackNextImage
                         src={image}
+                        cdnWidth={800}
                         alt=""
                         fill
                         sizes="(max-width: 767px) 45vw, (max-width: 1024px) 22vw, 200px"

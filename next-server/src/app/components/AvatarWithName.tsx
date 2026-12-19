@@ -26,7 +26,6 @@ const AvatarWithName = ({ image, name }: Props) => {
               alt={name + " 이미지"}
               fill
               sizes="100%"
-              unoptimized={false}
               className="object-cover"
             />
           </span>
