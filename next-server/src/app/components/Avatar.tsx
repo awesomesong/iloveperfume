@@ -42,7 +42,6 @@ const Avatar= ({user, isOwn, isAIChat} :AvatarProps) => {
             alt={`${user.name ?? '유저'} 이미지`}
             fill
             sizes="2rem"
-            unoptimized={false}
             className="object-cover"
           />
         ) : (

@@ -137,7 +137,6 @@ const AvatarProfile: React.FC<AvatarProfileProps> = ({ user }) => {
               src={image || user?.image}
               alt={`${user?.name || '사용자'} 프로필 이미지`}
               fill
-              unoptimized={true}
               priority={false}
               className="object-cover"
             />

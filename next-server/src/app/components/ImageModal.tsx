@@ -1,7 +1,6 @@
 'use client';
 
-import Image from "next/image";
-import { resolveImageSrc } from "@/src/app/lib/imageSrc";
+import FallbackNextImage from "@/src/app/components/FallbackNextImage";
 import { useEffect, useState, useCallback, useRef, useLayoutEffect } from "react";
 import type { ReactNode, CSSProperties } from "react";
 import clsx from "clsx";
@@ -249,10 +248,9 @@ const ImageModal: React.FC<ImageModalProps> = ({
                         onDoubleClick={resetZoom}
                     >
                         {src ? (
-                            <Image
+                            <FallbackNextImage
                                 alt={alt}
                                 src={src}
-                                unoptimized={resolveImageSrc(src).unoptimized}
                                 width={1600}
                                 height={1600}
                                 className={clsx(

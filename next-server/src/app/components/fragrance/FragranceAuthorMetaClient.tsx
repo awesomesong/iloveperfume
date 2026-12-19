@@ -38,7 +38,6 @@ export default function FragranceAuthorMetaClient({
               alt={authorName}
               fill
               sizes="28px"
-              unoptimized={false}
               className="object-cover"
             />
           ) : (

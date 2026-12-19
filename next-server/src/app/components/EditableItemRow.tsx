@@ -64,7 +64,6 @@ export default function EditableItemRow({
             alt={`${authorName ?? ""} 이미지`}
             fill
             className="object-cover"
-            unoptimized={false}
           />
         ) : (
           avatarFallback

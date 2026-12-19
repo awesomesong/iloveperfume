@@ -93,11 +93,9 @@ const nextConfig = {
         ];
     },
     images: {
-        formats: ['image/avif', 'image/webp'],
-        minimumCacheTTL: 60 * 60 * 24 * 30,
-        // next/image가 최적화해 주는 이미지 호스트 — 목록은 image-hosts.json (src/app/lib/imageSrc.ts와 함께 쓴다).
-        // 목록에 없는 호스트(수집된 향수의 브랜드 공식 사이트 이미지 등)는 최적화 없이 원본 주소로 그린다.
-        remotePatterns: require('./image-hosts.json'),
+        // Vercel 사진 변환(무료 한도 월 5,000번, 넘으면 402로 사진이 깨짐)을 쓰지 않는다.
+        // 바깥 사진은 사진 서버가 줄이고(src/app/lib/imageSrc.ts), public/ 그림은 줄인 WebP로 넣어 둔다.
+        unoptimized: true,
     },
     logging: {
       fetches: {

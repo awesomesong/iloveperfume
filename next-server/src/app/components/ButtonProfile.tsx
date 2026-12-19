@@ -42,7 +42,6 @@ const ButtonProfile = () => {
             alt={session?.user.name + " 이미지"}
             fill
             sizes={`${width}px`}
-            unoptimized={false}
             className="object-cover drop-shadow-sm rounded-full"
           />
         ) : (
