@@ -18,7 +18,7 @@ Vercel Cron (vercel.json, 매일 01:00 UTC = 10:00 KST)
        5. validateDescriptions id 대조 · 향수 판정 · 확신도 · 이름이 제목에 있는지 · 설명 길이/한국어 · 노트 표기(용어집) · 최대 10건
           settleNews          기사에서 온 후보는 향수 이름이 여기서 정해지므로 이때 이름 중복을 확인한다
        6. saveAsFragrances    Fragrance 저장 — 바로 공개 (officialUrl unique → 중복 실행에도 안전)
-       7. refreshImages       저장된 수집 향수의 사진 주소 살리기 — 1번에서 읽은 상품은 새 주소로 바꾸고, 나머지는 지워진(404·410) 사진만 뺀다
+       7. refreshImages       저장된 수집 향수의 사진 주소 살리기 — 지워진(404·410) 사진을 1번에서 읽은 새 주소로 바꾼다
        8. maintainSources     시간이 남으면 수집 대상 관리를 한 단계 진행 (판정 → 공식 사이트 찾기 → 브랜드 찾기)
 ```
 
@@ -58,7 +58,7 @@ LLM이 쓰는 것은 이름 표기(제목과 대조)와 소개문뿐이다. 노�
 | `collectArrivals.ts` | 수집 (SHOPIFY·SITEMAP 공용 결과 형식) |
 | `filterArrivals.ts` | 규칙 필터, 이름 정리(`cleanName`), DB 중복 제외 |
 | `describeArrivals.ts` · `noteGlossary.ts` | 소개문 작성·검증, 노트 용어집 — **노트 표기를 바꾸거나 단어를 추가할 때는 용어집에서** |
-| `refreshImages.ts` | 저장된 수집 향수의 사진 주소 살리기 — 새 주소로 바꾸기, 지워진 사진 빼기 |
+| `refreshImages.ts` | 저장된 수집 향수의 사진 주소 살리기 — 지워진 사진을 상품 목록의 새 주소로 바꾸기 |
 | `newsArrivals.ts` | 출시 기사에서 등록 — 기사 고르기·읽기, 판정 뒤 중복 정리 |
 | `probeSource.ts` | 사이트 자동 판정 (수집 가능 / 불가 / 보류) |
 | `discoverBrands.ts` | 판매처에서 브랜드 후보 찾기 |

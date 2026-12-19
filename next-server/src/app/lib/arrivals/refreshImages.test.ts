@@ -2,20 +2,25 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
  * 수집 향수의 사진은 공식 사이트 주소를 그대로 링크한다. 브랜드가 사진을 다시 올려 옛 파일이 지워지면(404)
- * 상품 목록의 새 주소로 바꾸고, 목록에서 읽지 못한 향수는 지워진 사진만 뺀다.
+ * 상품 목록의 새 주소로 바꾼다. 열리는 사진과 관리자가 올린 사진은 건드리지 않는다.
  */
-const db = vi.hoisted(() => ({ fragrance: { findMany: vi.fn(), update: vi.fn() } }));
+const db = vi.hoisted(() => ({ fragrance: { findMany: vi.fn(), updateMany: vi.fn() } }));
 vi.mock("@/prisma/db", () => ({ default: db }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
+import { revalidatePath } from "next/cache";
 import { refreshImages } from "./refreshImages";
 import type { ArrivalSource, RawArrival } from "./types";
 
 const PAGE = "https://shop.example.com/products/rose";
-const raw = (url: string, images: string[]): RawArrival => ({
-  source: { host: "shop.example.com", kind: "SHOPIFY" } as ArrivalSource,
-  title: "Rose",
-  url,
+const OLD = "https://cdn.example.com/old.png";
+const NEW = "https://cdn.example.com/new.png";
+const ADMIN = "https://res.cloudinary.com/x/admin.png";
+
+const raw = (images: string[], title = "Rose Eau de Parfum"): RawArrival => ({
+  source: { host: "shop.example.com", kind: "SHOPIFY", brand: "Brand", aliases: [] as string[] } as ArrivalSource,
+  title,
+  url: PAGE,
   bodyText: "",
   category: "",
   tags: [],
@@ -23,69 +28,107 @@ const raw = (url: string, images: string[]): RawArrival => ({
   images,
   publishedAt: new Date(0),
 });
-const row = (slug: string, images: string[], officialUrl: string | null = null) => ({ id: slug, slug, images, officialUrl });
 
 /** 주소별 응답 상태 — 목록에 없으면 200, "timeout"이면 네트워크 실패 */
 let statusOf: Record<string, number | "timeout"> = {};
 const later = () => Date.now() + 60_000;
+const stored = (images: string[]) =>
+  db.fragrance.findMany.mockResolvedValue([{ id: "rose", slug: "brand-1", name: "Rose", images, officialUrl: PAGE }]);
+const saved = () => db.fragrance.updateMany.mock.calls.map(([arg]) => arg.data.images);
 
 beforeEach(() => {
   statusOf = {};
+  vi.mocked(revalidatePath).mockReset();
   db.fragrance.findMany.mockReset();
-  db.fragrance.update.mockReset().mockResolvedValue({});
+  db.fragrance.updateMany.mockReset().mockResolvedValue({ count: 1 });
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string) => {
       const status = statusOf[url] ?? 200;
       if (status === "timeout") throw new Error("timeout");
-      return new Response(null, { status });
+      return new Response(null, { status, headers: { "content-type": "image/png" } });
     }),
   );
 });
 
-const savedImages = () => Object.fromEntries(db.fragrance.update.mock.calls.map(([arg]) => [arg.where.id, arg.data.images]));
-
 describe("수집 향수 사진 주소 살리기", () => {
-  it("이번 수집에서 읽은 상품의 사진 주소가 바뀌었으면 새 주소로 바꾼다", async () => {
-    db.fragrance.findMany.mockResolvedValue([row("rose", ["https://cdn.example.com/old.png"], PAGE)]);
+  it.each([404, 410])("저장된 사진이 지워졌으면(%i) 상품 목록의 새 사진으로 바꾼다", async (status) => {
+    statusOf = { [OLD]: status };
+    stored([OLD]);
 
-    const result = await refreshImages([raw(PAGE, ["https://cdn.example.com/new.png"])], { deadline: later() });
+    const result = await refreshImages([raw([NEW])], { deadline: later() });
 
-    expect(savedImages()).toEqual({ rose: ["https://cdn.example.com/new.png"] });
-    expect(result.replaced).toBe(1);
+    expect(saved()).toEqual([[NEW]]);
+    expect(result).toEqual({ replaced: 1, checked: 1, unchecked: 0 });
+    expect(revalidatePath).toHaveBeenCalledWith("/perfume/brand-1");
   });
 
-  it("상품 목록에서 읽지 못한 향수는 404·410 사진만 빼고 나머지는 남긴다", async () => {
-    statusOf = { "https://cdn.example.com/a.png": 404, "https://cdn.example.com/c.png": 410 };
-    db.fragrance.findMany.mockResolvedValue([
-      row("oud", ["https://cdn.example.com/a.png", "https://cdn.example.com/b.png", "https://cdn.example.com/c.png"]),
-    ]);
+  it.each([200, 403, 500, "timeout"] as const)("지워졌다고 볼 수 없으면(%s) 그대로 둔다", async (status) => {
+    statusOf = { [OLD]: status };
+    stored([OLD]);
 
-    const result = await refreshImages([], { deadline: later() });
+    await refreshImages([raw([NEW])], { deadline: later() });
 
-    expect(savedImages()).toEqual({ oud: ["https://cdn.example.com/b.png"] });
-    expect(result).toMatchObject({ pruned: 1, removedImages: 2, checked: 1, unchecked: 0 });
+    expect(saved()).toEqual([]);
   });
 
-  it("지워졌다고 단정할 수 없는 실패(403·시간 초과)는 사진을 남긴다", async () => {
-    statusOf = { "https://cdn.example.com/a.png": 403, "https://cdn.example.com/b.png": "timeout" };
-    db.fragrance.findMany.mockResolvedValue([row("oud", ["https://cdn.example.com/a.png", "https://cdn.example.com/b.png"])]);
+  it("관리자가 올린 사진은 열리면 바꾸지 않고, 브랜드 사진이 지워져도 남긴다", async () => {
+    stored([ADMIN]);
+    await refreshImages([raw([NEW])], { deadline: later() });
+    expect(saved()).toEqual([]);
 
-    await refreshImages([], { deadline: later() });
+    statusOf = { [OLD]: 404 };
+    stored([ADMIN, OLD]);
+    await refreshImages([raw([NEW])], { deadline: later() });
+    expect(saved()).toEqual([[ADMIN, NEW]]);
+  });
 
-    expect(db.fragrance.update).not.toHaveBeenCalled();
+  it.each([404, 403, "timeout"] as const)("새 사진이 열리지 않으면(%s) 바꾸지 않는다", async (status) => {
+    statusOf = { [OLD]: 404, [NEW]: status };
+    stored([OLD]);
+
+    await refreshImages([raw([NEW])], { deadline: later() });
+
+    expect(saved()).toEqual([]);
+  });
+
+  it.each(["Rose Scented Candle", "Oud Eau de Parfum"])("같은 주소가 다른 상품(%s)이 됐으면 사진을 가져오지 않는다", async (title) => {
+    statusOf = { [OLD]: 404 };
+    stored([OLD]);
+
+    await refreshImages([raw([NEW], title)], { deadline: later() });
+
+    expect(saved()).toEqual([]);
+  });
+
+  it("확인하는 사이 관리자가 사진을 고쳤으면 덮어쓰지 않는다", async () => {
+    statusOf = { [OLD]: 404 };
+    stored([OLD]);
+    db.fragrance.updateMany.mockResolvedValue({ count: 0 });
+
+    const result = await refreshImages([raw([NEW])], { deadline: later() });
+
+    expect(db.fragrance.updateMany.mock.calls[0][0].where).toEqual({ id: "rose", images: { equals: [OLD] } });
+    expect(result.replaced).toBe(0);
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("시간이 지났으면 요청하지 않고 다음 실행으로 넘긴다", async () => {
+    stored([OLD]);
+
+    const result = await refreshImages([raw([NEW])], { deadline: Date.now() - 1 });
+
+    expect(fetch).not.toHaveBeenCalled();
+    expect(result).toEqual({ replaced: 0, checked: 0, unchecked: 1 });
   });
 
   it("저장 없이 보기(dryRun)는 바꿀 것을 세기만 하고 DB를 바꾸지 않는다", async () => {
-    statusOf = { "https://cdn.example.com/a.png": 404 };
-    db.fragrance.findMany.mockResolvedValue([
-      row("rose", ["https://cdn.example.com/old.png"], PAGE),
-      row("oud", ["https://cdn.example.com/a.png"]),
-    ]);
+    statusOf = { [OLD]: 404 };
+    stored([OLD]);
 
-    const result = await refreshImages([raw(PAGE, ["https://cdn.example.com/new.png"])], { deadline: later(), dryRun: true });
+    const result = await refreshImages([raw([NEW])], { deadline: later(), dryRun: true });
 
-    expect(db.fragrance.update).not.toHaveBeenCalled();
-    expect(result).toMatchObject({ replaced: 1, pruned: 1, removedImages: 1 });
+    expect(db.fragrance.updateMany).not.toHaveBeenCalled();
+    expect(result.replaced).toBe(1);
   });
 });

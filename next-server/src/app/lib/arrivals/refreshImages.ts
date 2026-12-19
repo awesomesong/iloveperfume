@@ -1,92 +1,85 @@
 import prisma from "@/prisma/db";
 import { revalidatePath } from "next/cache";
-import { DESKTOP_USER_AGENT, IMAGE_CHECK_CONCURRENCY, IMAGE_CHECK_TIMEOUT_MS } from "./config";
-import { toImageUrls } from "./filterArrivals";
+import { DESKTOP_USER_AGENT, IMAGE_CHECK_CONCURRENCY, IMAGE_CHECK_TIMEOUT_MS, MAX_IMAGES } from "./config";
+import { brandNamesOf, cleanName, toImageUrls } from "./filterArrivals";
+import { isPerfumeArrival } from "./perfumeSignals";
 import { isPast } from "./siteData";
+import { toKey } from "./text";
 import type { RawArrival } from "./types";
 
 export type ImageRefreshResult = {
-  /** 이번 수집에서 읽은 상품 목록의 새 사진 주소로 바꾼 향수 수 */
+  /** 지워진 사진을 새 주소로 바꾼 향수 수 */
   replaced: number;
-  /** 지워진(404·410) 사진을 뺀 향수 수와 뺀 사진 수 */
-  pruned: number;
-  removedImages: number;
   /** 사진을 확인한 향수 수, 시간이 모자라 다음 실행으로 넘긴 향수 수 */
   checked: number;
   unchecked: number;
 };
 
-type Row = { id: string; slug: string; images: string[]; officialUrl: string | null };
+type ImageStatus = "ok" | "gone" | "unknown";
 
 /**
  * 저장된 수집 향수(source = AI_AGENT)의 사진 주소를 살아 있게 둔다.
  * 사진은 공식 사이트 주소를 그대로 링크하는데, 브랜드가 사진을 다시 올리면 옛 파일이 지워져 404가 난다(톰포드 2026-12).
- * 1. 이번 수집에서 그 향수의 상품을 읽었으면(Shopify 상품 목록 등) 그 사진 주소로 바꾼다 — 추가 요청이 없다.
- * 2. 읽지 않은 향수는 사진마다 요청해 보고 404·410인 사진만 뺀다. 다른 실패(403·시간 초과)는 지워졌다고 볼 수 없어 남긴다.
- *    다 빠진 향수는 사진 없이 남고, 나중에 상품 목록에서 다시 읽히면 1에서 사진이 돌아온다.
+ * 이번 수집에서 같은 향수를 읽었고, 저장된 사진이 지워졌고(404·410), 새 사진이 모두 열릴 때만 바꾼다.
+ * 사진을 지우기만 하지는 않는다 — 404가 잠깐 나는 일이 있고, 지워진 사진은 화면이 대체 그림으로 보여 준다.
  */
 export async function refreshImages(
   collected: readonly RawArrival[],
   { deadline, dryRun = false }: { deadline: number; dryRun?: boolean },
 ): Promise<ImageRefreshResult> {
-  const latest = new Map(collected.map((raw) => [raw.url, toImageUrls(raw.images, raw.url)]));
-  const rows: Row[] = await prisma.fragrance.findMany({
-    where: { source: "AI_AGENT" },
-    select: { id: true, slug: true, images: true, officialUrl: true },
+  // 브랜드가 상품 주소를 향초 같은 다른 상품에 다시 쓰는 일이 있어 향수만 본다
+  const listed = new Map(collected.filter(isPerfumeArrival).map((raw) => [raw.url, raw]));
+  const rows = await prisma.fragrance.findMany({
+    where: { source: "AI_AGENT", officialUrl: { in: [...listed.keys()] } },
+    select: { id: true, slug: true, name: true, images: true, officialUrl: true },
   });
 
-  const updates: Row[] = [];
-  const toCheck: Row[] = [];
-  for (const row of rows) {
-    const images = row.officialUrl ? latest.get(row.officialUrl) : undefined;
-    if (images?.length) {
-      if (images.join("\n") !== row.images.join("\n")) updates.push({ ...row, images });
-    } else if (row.images.length > 0) {
-      toCheck.push(row);
-    }
-  }
-  const replaced = updates.length;
-
+  const queue = rows.flatMap((row) => {
+    const raw = listed.get(row.officialUrl ?? "");
+    if (!raw || toKey(cleanName(raw.title, brandNamesOf(raw))) !== toKey(row.name)) return [];
+    const latest = toImageUrls(raw.images, raw.url);
+    return latest.length > 0 && latest.join("\n") !== row.images.join("\n") ? [{ ...row, latest }] : [];
+  });
+  const total = queue.length;
   // 시간이 모자라 끊기면 매번 같은 향수만 확인되지 않도록 순서를 섞는다
-  const queue = [...toCheck].sort(() => Math.random() - 0.5);
+  queue.sort(() => Math.random() - 0.5);
+
   let checked = 0;
-  let removedImages = 0;
+  let replaced = 0;
   await Promise.all(
     Array.from({ length: IMAGE_CHECK_CONCURRENCY }, async () => {
       while (queue.length > 0 && !isPast(deadline)) {
-        const row = queue.shift()!;
-        const gone = await Promise.all(row.images.map(isGone));
+        const { id, slug, images: before, latest } = queue.shift()!;
         checked += 1;
-        const kept = row.images.filter((_, i) => !gone[i]);
-        if (kept.length < row.images.length) {
-          removedImages += row.images.length - kept.length;
-          updates.push({ ...row, images: kept });
+        const current = await Promise.all(before.map(imageStatus));
+        if (before.length > 0 && !current.includes("gone")) continue;
+        if ((await Promise.all(latest.map(imageStatus))).some((status) => status !== "ok")) continue;
+
+        // 브랜드 사진과 다른 곳에 있는 사진은 관리자가 올린 것이다 — 지워지지 않았으면 남긴다
+        const brandHosts = new Set(latest.map(hostOf));
+        const own = before.filter((url, i) => current[i] !== "gone" && !brandHosts.has(hostOf(url)));
+        const images = [...own, ...latest].slice(0, Math.max(MAX_IMAGES, own.length));
+        if (!dryRun) {
+          // 확인하는 사이 관리자가 사진을 고쳤으면 덮어쓰지 않는다
+          const { count } = await prisma.fragrance.updateMany({ where: { id, images: { equals: before } }, data: { images } });
+          if (count === 0) continue;
+          revalidatePath(`/perfume/${slug}`);
         }
+        replaced += 1;
       }
     }),
   );
 
-  if (!dryRun) {
-    for (const { id, slug, images } of updates) {
-      await prisma.fragrance.update({ where: { id }, data: { images } });
-      revalidatePath(`/perfume/${slug}`);
-    }
-  }
-
-  return {
-    replaced,
-    pruned: updates.length - replaced,
-    removedImages,
-    checked,
-    unchecked: toCheck.length - checked,
-  };
+  return { replaced, checked, unchecked: total - checked };
 }
 
+const hostOf = (url: string) => (URL.canParse(url) ? new URL(url).host : url);
+
 /**
- * 사진 파일이 지워졌는지 — 본문은 받지 않고 상태 코드만 본다.
+ * 사진이 열리는지 — 본문은 받지 않고 상태 코드와 형식만 본다. 403·시간 초과는 지워졌다고 볼 수 없어 unknown이다.
  * HEAD는 쓰지 않는다: 일부 뉴스 사이트(cdn.slist.kr 등)는 HEAD에 404, GET에 200을 준다.
  */
-async function isGone(url: string): Promise<boolean> {
+async function imageStatus(url: string): Promise<ImageStatus> {
   try {
     const res = await fetch(url, {
       headers: { "User-Agent": DESKTOP_USER_AGENT },
@@ -95,8 +88,9 @@ async function isGone(url: string): Promise<boolean> {
       signal: AbortSignal.timeout(IMAGE_CHECK_TIMEOUT_MS),
     });
     await res.body?.cancel();
-    return res.status === 404 || res.status === 410;
+    if (res.status === 404 || res.status === 410) return "gone";
+    return res.ok && res.headers.get("content-type")?.startsWith("image/") ? "ok" : "unknown";
   } catch {
-    return false;
+    return "unknown";
   }
 }

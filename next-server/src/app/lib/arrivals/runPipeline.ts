@@ -1,4 +1,4 @@
-import { COLLECT_BUDGET_MS, IMAGE_CHECK_BUDGET_MS, MAINTENANCE_BUDGET_MS, MAINTENANCE_START_LIMIT_MS, THIN_BODY_BUDGET_MS } from "./config";
+import { COLLECT_BUDGET_MS, IMAGE_CHECK_BUDGET_MS, IMAGE_CHECK_END_MS, MAINTENANCE_BUDGET_MS, MAINTENANCE_START_LIMIT_MS, THIN_BODY_BUDGET_MS } from "./config";
 import { collectArrivals, fillThinBodies } from "./collectArrivals";
 import { excludeExisting, filterByRules, pickForRun } from "./filterArrivals";
 import { describeArrivals } from "./describeArrivals";
@@ -25,7 +25,7 @@ type RunOptions = {
 /**
  * 향수 신제품 파이프라인: 수집 대상 불러오기 → 수집(공식 사이트 + 공식 사이트를 읽을 수 없는 브랜드의 출시 기사)
  * → 규칙 필터 → DB 중복 제외 → LLM 판정·작성 → 검증 → 저장(바로 공개)
- * → 저장된 수집 향수의 사진 주소 살리기(바뀐 주소로 바꾸고 지워진 사진은 뺀다)
+ * → 저장된 수집 향수의 사진 주소 살리기(지워진 사진을 상품 목록의 새 주소로 바꾼다)
  * → 남는 시간에 수집 대상 관리 한 단계(브랜드 찾기·공식 사이트 찾기·사이트 판정).
  * 실행 순서는 코드가 정하고, LLM은 향수 판정과 소개문 작성만 한다. 브랜드·공식 URL·이미지는 공식 사이트에서 가져온다.
  * 사람 검수 단계가 없으므로 검증에 실패한 제품은 저장하지 않고 버린다.
@@ -63,7 +63,7 @@ export async function runArrivalsPipeline(
 
   // 저장된 수집 향수의 사진 주소 살리기 — 실패해도 수집 결과에는 영향을 주지 않는다
   const images: ImageRefreshResult | { error: string } = await refreshImages(collected, {
-    deadline: Date.now() + IMAGE_CHECK_BUDGET_MS,
+    deadline: Math.min(Date.now() + IMAGE_CHECK_BUDGET_MS, startedAt + IMAGE_CHECK_END_MS),
     dryRun: options.dryRun,
   }).catch((e) => {
     console.error("[arrivals] image refresh failed:", e);
