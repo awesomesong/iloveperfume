@@ -27,10 +27,10 @@ const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
   const { data: session } = useSession();
   const [confirmOpen, setConfirmOpen] = useState(false);
 
-  const myEmail = session?.user?.email ?? null;
+  const myId = session?.user?.id ?? null;
   const users = useMemo(() => data?.users ?? [], [data?.users]);
-  const sortedUser = useMemo(() => prioritizeArray(users, "email", myEmail),
-    [users, myEmail]
+  const sortedUser = useMemo(() => prioritizeArray(users, "id", myId),
+    [users, myId]
   );
 
   const openConfirm = useCallback((e: React.MouseEvent) => {
@@ -175,7 +175,6 @@ const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
                                 )}
                                 {user.name}
                               </span>
-                              <span>{user.email}</span>
                             </div>
                           </div>
                         ))

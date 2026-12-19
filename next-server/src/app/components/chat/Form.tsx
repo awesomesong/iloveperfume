@@ -104,7 +104,6 @@ const Form = () => {
       sender: {
         id: user.id,
         name: user.name ?? null,
-        email: user.email ?? null,
         image: user.image ?? null,
       },
       conversation: {

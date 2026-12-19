@@ -34,7 +34,6 @@ export async function GET(req: NextRequest, { params }: ParamsProp) {
           select: {
             id: true,
             name: true,
-            email: true,
             image: true,
           },
         },
@@ -82,7 +81,6 @@ export async function DELETE(req: Request, { params }: ParamsProp) {
         users: {
           select: {
             id: true,
-            email: true,
           },
         },
         isGroup: true,

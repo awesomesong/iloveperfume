@@ -49,7 +49,6 @@ interface Props {
 interface seenUser {
   id: string;
   name: string | null;
-  email: string | null;
   image: string | null
 }
 

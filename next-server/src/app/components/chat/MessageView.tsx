@@ -47,7 +47,6 @@ interface MessageBoxProps {
 const noUserType = {
   image: "None",
   id: null,
-  email: null,
   name: null,
 } as const;
 
@@ -352,7 +351,6 @@ const MessageView: React.FC<MessageBoxProps> = ({
         currentUser: currentUser ? {
           id: currentUser.id,
           name: currentUser.name,
-          email: currentUser.email,
           image: currentUser.image,
         } : undefined,
         conversation: data.conversation,
@@ -393,7 +391,6 @@ const MessageView: React.FC<MessageBoxProps> = ({
           currentUser: {
             id: currentUser?.id || data.sender.id,
             name: currentUser?.name,
-            email: currentUser?.email,
             image: currentUser?.image,
           },
           conversation: data.conversation,

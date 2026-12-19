@@ -18,7 +18,7 @@ type ConvShape = {
   isAIChat: boolean | null;
   aiAgentType: string | null;
   userIds: string[];
-  users: { id: string; name: string | null; nickname?: string | null; email: string | null; image: string | null }[];
+  users: { id: string; name: string | null; nickname?: string | null; image: string | null }[];
   lastMessageAt?: Date | null;
 };
 
@@ -29,14 +29,13 @@ type MsgShape = {
   type: string | null;
   createdAt: Date;
   conversationId: string;
-  sender: { id: string; name: string | null; email: string | null; image: string | null };
+  sender: { id: string; name: string | null; image: string | null };
 };
 
 const userSelect = {
   id: true,
   name: true,
   nickname: true,
-  email: true,
   image: true,
 } as const;
 
@@ -47,7 +46,7 @@ const messageSelect = {
   type: true,
   createdAt: true,
   conversationId: true,
-  sender: { select: { id: true, name: true, email: true, image: true } },
+  sender: { select: { id: true, name: true, image: true } },
 } as const;
 
 const convInclude = { users: { select: userSelect } } as const;

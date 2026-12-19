@@ -34,7 +34,6 @@ interface RequestAIOptions {
   currentUser?: {
     id?: string | null;
     name?: string | null;
-    email?: string | null;
     image?: string | null;
   };
   conversation?: {
@@ -95,7 +94,6 @@ export const useAIStream = ({ conversationId, aiAgentType = "assistant", onNewCo
             sender: {
                 id: userId,
                 name: currentUser?.name || "Unknown",
-                email: currentUser?.email || "",
                 image: currentUser?.image ?? null,
             },
             conversation: {

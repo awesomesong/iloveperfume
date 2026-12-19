@@ -7,7 +7,7 @@ import ILPUserAvatar from "./ILPUserAvatar";
 import { memo, useMemo } from "react";
 
 type AvatarProps = {
-  user: IUserList | {image : 'None'; id: null; email: null; name: null};
+  user: IUserList | {image : 'None'; id: null; name: null};
   isOwn?: boolean;
   isAIChat?: boolean;
 }
@@ -72,7 +72,6 @@ export default memo(Avatar, (prevProps, nextProps) => {
     return prevProps.user.id === nextProps.user.id &&
            prevProps.user.image === nextProps.user.image &&
            prevProps.user.name === nextProps.user.name &&
-           prevProps.user.email === nextProps.user.email &&
            prevProps.isOwn === nextProps.isOwn &&
            prevProps.isAIChat === nextProps.isAIChat;
 });

@@ -80,7 +80,7 @@ export async function PATCH(
 
     // 2) 마지막 메시지 정보 (senderId 포함, includeSeenUsers 처리용)
     let messageSenderId: string | null = null;
-    let seenUsersForLastMessage: Array<{ id: string; name: string | null; email: string | null; image: string | null }> = [];
+    let seenUsersForLastMessage: Array<{ id: string; name: string | null; image: string | null }> = [];
 
     if (lastMessage) {
       messageSenderId = lastMessage.senderId;
@@ -104,7 +104,7 @@ export async function PATCH(
           },
           include: {
             user: {
-              select: { id: true, name: true, email: true, image: true }
+              select: { id: true, name: true, image: true }
             }
           },
         });

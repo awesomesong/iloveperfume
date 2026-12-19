@@ -5,7 +5,6 @@ export type FullMessageType = Message & {
   sender: {
     id: string;
     name: string | null;
-    email: string | null;
     image: string | null;
   };
   conversation: {
@@ -18,14 +17,13 @@ export type FullMessageType = Message & {
   isWaiting?: boolean;
   isTyping?: boolean;
   isError?: boolean;
-  seenUsersForLastMessage?: Array<{ id: string; name: string | null; email: string | null }>;
+  seenUsersForLastMessage?: Array<{ id: string; name: string | null }>;
 };
 
 export type MessageType = Message & {
   sender: {
     id: string;
     name: string | null;
-    email: string | null;
     image: string | null;
   };
 };
@@ -83,7 +81,6 @@ export type DeleteConversationEvent =
         sender: {
           id: string;
           name: string | null;
-          email: string | null;
           image: string | null;
         };
       };
@@ -118,7 +115,6 @@ export interface RoomEventPayload {
   type: "member.left" | "member.joined" | "member.removed" | "room.deleted";
   conversationId: string;
   userId?: string;
-  userEmail?: string;
   ts: number;
   rev: number;
   recipients?: string[];
@@ -205,7 +201,6 @@ export type ConversationMessagePreview = {
   sender?: {
     id?: string;
     name?: string | null;
-    email?: string | null;
     image?: string | null;
   };
   senderId?: string;
@@ -272,13 +267,11 @@ export type UnnormalizedMessage = {
   sender?: {
     id?: string;
     name?: string | null;
-    email?: string | null;
     image?: string | null;
   };
   user?: {
     id?: string;
     name?: string | null;
-    email?: string | null;
     image?: string | null;
   };
   conversation?: {
@@ -299,13 +292,11 @@ export type SenderUserBase = {
   sender?: {
     id?: string;
     name?: string | null;
-    email?: string | null;
     image?: string | null;
   };
   user?: {
     id?: string;
     name?: string | null;
-    email?: string | null;
     image?: string | null;
   };
 };

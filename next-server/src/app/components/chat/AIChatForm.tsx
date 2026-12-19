@@ -147,7 +147,7 @@ const AIChatForm = ({
       type: "text",
       conversationId,
       senderId: user.id,
-      sender: { id: user.id, name: user.name ?? null, email: user.email ?? null, image: user.image ?? null },
+      sender: { id: user.id, name: user.name ?? null, image: user.image ?? null },
       conversation: { isGroup: false, userIds: [user.id] },
       isAIResponse: false,
       isError: false,
@@ -165,7 +165,6 @@ const AIChatForm = ({
         currentUser: {
           id: user.id,
           name: user.name ?? null,
-          email: user.email ?? null,
           image: user.image ?? null,
         },
         conversation: { isGroup: false, userIds: [user.id] },
@@ -200,7 +199,6 @@ const AIChatForm = ({
     const user = session.user;
     const userId = user.id;
     const userName = user.name ?? "";
-    const userEmail = user.email ?? "";
 
     // ✅ 입력 필드 초기화
     setValue("message", "", { shouldValidate: true });
@@ -220,7 +218,6 @@ const AIChatForm = ({
       sender: {
         id: userId,
         name: userName,
-        email: userEmail,
         image: user.image ?? null,
       },
       conversation: { isGroup: false, userIds: [userId] },
@@ -265,7 +262,6 @@ const AIChatForm = ({
         currentUser: {
           id: user.id,
           name: user.name,
-          email: user.email,
           image: user.image,
         },
         conversation: { isGroup: false, userIds: [user.id] },

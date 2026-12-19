@@ -77,7 +77,6 @@ export async function GET (
                 sender: {
                     select: {
                         id: true,
-                        email: true,
                         name: true,
                         image: true,
                     },

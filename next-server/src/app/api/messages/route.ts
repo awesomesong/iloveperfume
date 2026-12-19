@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
       conversationId: true,
       isAIResponse: true,
       isError: true,
-      sender: { select: { id: true, name: true, email: true, image: true } },
+      sender: { select: { id: true, name: true, image: true } },
     } as const;
 
     // 배치 트랜잭션: create + updateMany를 한 번에 전송

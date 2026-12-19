@@ -14,7 +14,7 @@ export async function GET(req: NextRequest){
         if (userId) {
             const target = await prisma.user.findUnique({
                 where: { id: userId },
-                // 이메일은 보내지 않는다 — 채팅방 참여자 정보 화면만 대화 멤버의 이메일을 보여준다
+                // 이메일은 보내지 않는다 (채팅의 다른 응답도 같다)
                 select: { id: true, name: true, image: true, role: true },
             });
             if (!target) {
