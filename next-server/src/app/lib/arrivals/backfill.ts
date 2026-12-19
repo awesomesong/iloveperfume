@@ -61,7 +61,7 @@ const sitemapReader =
   };
 
 /** 일시적인 탈락 — 판정이 끝난 것이 아니라서 다음에 다시 본다 */
-const RETRYABLE: readonly ValidationRejectReason[] = ["noResponse", "overLimit"];
+const RETRYABLE: readonly ValidationRejectReason[] = ["noResponse", "overLimit", "imageUnchecked"];
 
 export type BackfillOptions = {
   /** LLM에 넘길 향수 수 (기본: 한 묶음) */

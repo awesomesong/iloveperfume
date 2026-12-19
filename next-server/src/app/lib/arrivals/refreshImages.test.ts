@@ -98,10 +98,16 @@ describe("안 열리는 사진 빼기", () => {
 });
 
 describe("상품 목록의 새 사진으로 바꾸기", () => {
-  it("열리는 새 사진만으로 바꾼다", async () => {
+  it("열리는 새 사진만으로 바꾸고, 안 열린 새 사진은 다시 열릴 때를 위해 남겨 둔다", async () => {
     const { saved } = await run({ images: [OLD], listed: [raw([NEW, NEW2])], statusOf: { [OLD]: 404, [NEW]: 404 } });
 
-    expect(saved).toEqual({ images: [NEW2], brokenImages: [] });
+    expect(saved).toEqual({ images: [NEW2], brokenImages: [NEW] });
+  });
+
+  it("목록의 사진이 지금 사진과 같으면 잠깐 안 열린 사진의 주소를 잃지 않는다", async () => {
+    const { saved } = await run({ images: [OLD, OLD2], listed: [raw([OLD, OLD2])], statusOf: { [OLD]: 404 } });
+
+    expect(saved).toEqual({ images: [OLD2], brokenImages: [OLD] });
   });
 
   it("숨긴 향수도 새 사진이 생기면 다시 보인다", async () => {
@@ -130,6 +136,13 @@ describe("관리자가 올린 사진", () => {
 
     const { saved } = await run({ images: [ADMIN, OLD], listed: [raw([NEW])], statusOf: { [ADMIN]: 404, [OLD]: 404 } });
     expect(saved).toEqual({ images: [ADMIN, NEW], brokenImages: [] });
+  });
+
+  it("사진 순서를 바꾸지 않는다 — 첫 사진이 대표 사진이다", async () => {
+    expect((await run({ images: [OLD, ADMIN] })).saved).toBeUndefined();
+
+    const { saved } = await run({ images: [OLD, ADMIN], listed: [raw([NEW])], statusOf: { [OLD]: 404 } });
+    expect(saved).toEqual({ images: [NEW, ADMIN], brokenImages: [] });
   });
 
   it("브랜드도 Cloudinary를 쓰면 계정 이름으로 구별한다", async () => {

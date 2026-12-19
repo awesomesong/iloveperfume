@@ -58,6 +58,7 @@ export async function refreshImages(
         const uploaded = row.images.filter((url) => isUploaded(url, cloudName));
         const linked = row.images.filter((url) => !uploaded.includes(url));
         const [now, before] = await Promise.all([check(linked), check(row.brokenImages)]);
+        let replaced = false;
         let open = [...linked.filter((_, i) => now[i] !== "gone"), ...row.brokenImages.filter((_, i) => before[i] === "ok")];
         let broken = [...linked, ...row.brokenImages].filter((url) => !open.includes(url));
 
@@ -67,15 +68,19 @@ export async function refreshImages(
           const fresh = latest.filter((_, i) => status[i] === "ok");
           // 바꾸면 열리는 사진이 더 줄어들 때는 바꾸지 않는다
           if (fresh.length > 0 && fresh.length >= open.length) {
+            replaced = true;
             open = fresh.slice(0, Math.max(0, MAX_IMAGES - uploaded.length));
-            broken = [];
+            broken = latest.filter((_, i) => status[i] !== "ok"); // 다시 열리면 되돌린다
           }
         }
         // 확인을 끝내지 못했으면 새 사진이 있는데도 숨길 수 있다 — 다음 실행에서 다시 본다
         if (isPast(deadline)) break;
         result.checked += 1;
 
-        const images = [...uploaded, ...open];
+        // 첫 사진이 대표 사진이라 관리자가 정한 순서를 지킨다
+        const images = !replaced
+          ? [...row.images.filter((url) => uploaded.includes(url) || open.includes(url)), ...open.filter((url) => !row.images.includes(url))]
+          : uploaded.includes(row.images[0]) ? [...uploaded, ...open] : [...open, ...uploaded];
         if (images.join("\n") === row.images.join("\n") && broken.join("\n") === row.brokenImages.join("\n")) continue;
         if (!dryRun) {
           // 확인하는 사이 관리자가 사진을 고쳤으면 덮어쓰지 않는다

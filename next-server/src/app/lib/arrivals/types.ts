@@ -80,6 +80,7 @@ export type ValidationRejectReason =
   | "nameMismatch"
   | "badDescription"
   | "imageNotOpen"
+  | "imageUnchecked"
   | "overLimit";
 
 export type ValidationResult = {

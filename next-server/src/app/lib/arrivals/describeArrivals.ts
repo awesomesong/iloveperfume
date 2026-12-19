@@ -443,11 +443,16 @@ export function validateDescriptions(
 /** 후보 제품이 향수 단품인지 판정하고 한국어 소개·노트를 작성한다 (OpenAI 1회 호출) */
 export async function describeArrivals(all: ArrivalCandidate[]): Promise<ValidationResult> {
   // 열리는 사진이 하나도 없는 향수는 게시하지 않으므로 LLM에도 넘기지 않는다
-  await keepOpenImages(all);
+  const retry = await keepOpenImages(all);
   const candidates = all.filter((candidate) => candidate.images.length > 0);
   const unopened: ValidationResult["rejected"] = all
     .filter((candidate) => candidate.images.length === 0)
-    .map(({ brand, title, officialUrl }) => ({ brand, title, officialUrl, reason: "imageNotOpen" }));
+    .map((candidate) => ({
+      brand: candidate.brand,
+      title: candidate.title,
+      officialUrl: candidate.officialUrl,
+      reason: retry.has(candidate) ? "imageUnchecked" : "imageNotOpen",
+    }));
   if (candidates.length === 0) return { accepted: [], rejected: unopened };
 
   const apiKey = openaiKey("collect");

@@ -21,6 +21,7 @@ beforeEach(() => {
       }
       const count = (tries.get(url) ?? 0) + 1;
       tries.set(url, count);
+      if (url.includes("slow")) throw new Error("timeout");
       const status = url.includes("bad") || (url.includes("flaky") && count === 1) ? 404 : 200;
       return new Response(null, { status, headers: { "content-type": "image/png" } });
     }),
@@ -37,6 +38,15 @@ it("새 향수는 열리는 사진만 남기고, 열리는 사진이 없으면 L
   expect(rejected).toContainEqual({ brand: "Brand", title: "none", officialUrl: "https://b.com/none", reason: "imageNotOpen" });
   expect(prompts).toHaveLength(1);
   expect(prompts[0]).not.toContain("none\\\"");
+});
+
+it("시간 초과처럼 잠깐일 수 있는 실패는 지워진 것과 구별해 다음에 다시 보게 한다", async () => {
+  const { rejected } = await describeArrivals([candidate("gone", ["https://c.com/bad.png"]), candidate("slow", ["https://c.com/bad.png", "https://c.com/slow.png"])]);
+
+  expect(rejected.map(({ title, reason }) => [title, reason])).toEqual([
+    ["gone", "imageNotOpen"],
+    ["slow", "imageUnchecked"],
+  ]);
 });
 
 it("모두 안 열리면 LLM을 부르지 않는다", async () => {
