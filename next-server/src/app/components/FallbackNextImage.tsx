@@ -15,13 +15,12 @@ type Props = Omit<ImageProps, "src" | "unoptimized"> & {
 
 /** 바깥에서 온 사진은 모두 이걸로 그린다. 줄인 사진 → 원본 → 대체 그림 순서로 시도한다 */
 const FallbackNextImage = ({ src, alt, cdnWidth, className, ...props }: Props) => {
-  // 실패 기록은 주소와 함께 둔다 — 사진이 바뀌면 처음부터 다시 시도한다
   const [failure, setFailure] = useState({ src, count: 0 });
+  // 사진이 바뀌면 실패 기록을 지우고 처음부터 다시 시도한다
+  if (failure.src !== src) setFailure({ src, count: 0 });
   const failCount = failure.src === src ? failure.count : 0;
 
-  const resized = resolveImageSrc(src, cdnWidth);
-  const original = resolveImageSrc(src);
-  const candidates = resized === original ? [resized, FALLBACK_SRC] : [resized, original, FALLBACK_SRC];
+  const candidates = [...new Set([resolveImageSrc(src, cdnWidth), src, FALLBACK_SRC])];
   const current = candidates[Math.min(failCount, candidates.length - 1)];
 
   return (
