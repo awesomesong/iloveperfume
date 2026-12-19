@@ -9,6 +9,9 @@ export const FRAGRANCE_SOURCES = ['USER', 'AI_AGENT'] as const satisfies readonl
 export const isFragranceSource = (value: unknown): value is FragranceSource =>
   typeof value === 'string' && (FRAGRANCE_SOURCES as readonly string[]).includes(value);
 
+/** 화면에 보이는 향수 조건 — 열리는 사진이 하나도 없으면 숨긴다(refreshImages가 안 열리는 사진을 images에서 뺀다) */
+export const PUBLISHED_FRAGRANCE = { images: { isEmpty: false } };
+
 /** 공식 사이트에 처음 등장한 뒤 이 기간까지 "신제품"으로 본다 — 수집 파이프라인·목록 탭·카드 표시가 함께 쓴다 */
 export const NEW_ARRIVAL_DAYS = 60;
 

@@ -1,3 +1,4 @@
+import { keepOpenImages } from "./imageStatus";
 import { openaiKey } from "@/src/app/lib/ai/openaiKey";
 import {
   DESCRIPTION_MAX_LENGTH,
@@ -440,8 +441,19 @@ export function validateDescriptions(
 }
 
 /** 후보 제품이 향수 단품인지 판정하고 한국어 소개·노트를 작성한다 (OpenAI 1회 호출) */
-export async function describeArrivals(candidates: ArrivalCandidate[]): Promise<ValidationResult> {
-  if (candidates.length === 0) return { accepted: [], rejected: [] };
+export async function describeArrivals(all: ArrivalCandidate[]): Promise<ValidationResult> {
+  // 열리는 사진이 하나도 없는 향수는 게시하지 않으므로 LLM에도 넘기지 않는다
+  const retry = await keepOpenImages(all);
+  const candidates = all.filter((candidate) => candidate.images.length > 0);
+  const unopened: ValidationResult["rejected"] = all
+    .filter((candidate) => candidate.images.length === 0)
+    .map((candidate) => ({
+      brand: candidate.brand,
+      title: candidate.title,
+      officialUrl: candidate.officialUrl,
+      reason: retry.has(candidate) ? "imageUnchecked" : "imageNotOpen",
+    }));
+  if (candidates.length === 0) return { accepted: [], rejected: unopened };
 
   const apiKey = openaiKey("collect");
   if (!apiKey) throw new Error("OPENAI_API_KEY missing");
@@ -496,5 +508,6 @@ export async function describeArrivals(candidates: ArrivalCandidate[]): Promise<
     throw new Error("OpenAI 응답을 JSON으로 해석하지 못했습니다.");
   }
 
-  return validateDescriptions(parsed.items, candidates);
+  const { accepted, rejected } = validateDescriptions(parsed.items, candidates);
+  return { accepted, rejected: [...unopened, ...rejected] };
 }

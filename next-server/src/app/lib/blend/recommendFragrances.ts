@@ -1,3 +1,4 @@
+import { PUBLISHED_FRAGRANCE } from "@/src/app/types/fragrance";
 import prisma from "@/prisma/db";
 import { FAMILY_ID_BY_NOTE_ID, findScentNoteIds } from "./findScentNotes";
 import { BLEND_RECOMMENDATION_LIMIT, type BlendRecommendation } from "./blendRecommendation";
@@ -11,7 +12,7 @@ export async function recommendFragrances(noteIds: readonly string[]): Promise<B
     const selectedFamilies = [...new Set(noteIds.map((id) => FAMILY_ID_BY_NOTE_ID.get(id)).filter(Boolean))] as string[];
 
     const fragrances = await prisma.fragrance.findMany({
-        where: { notes: { not: null } },
+        where: { notes: { not: null }, ...PUBLISHED_FRAGRANCE },
         select: { slug: true, brand: true, name: true, images: true, notes: true },
     });
 

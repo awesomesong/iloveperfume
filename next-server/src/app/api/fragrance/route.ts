@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from 'next/cache';
 import { requireUser } from '../../lib/apiAuth';
 import { generateBrandIndexSlug } from '../../lib/fragranceSlug';
-import { isFragranceSource, newArrivalSince } from '../../types/fragrance';
+import { isFragranceSource, newArrivalSince, PUBLISHED_FRAGRANCE } from '../../types/fragrance';
 
 export async function GET(req: NextRequest) {
     try {
@@ -19,9 +19,13 @@ export async function GET(req: NextRequest) {
         }
 
         const fragrances = await prisma.fragrance.findMany({
-            ...(sourceParam && isFragranceSource(sourceParam) && {
-                where: { source: sourceParam, ...(sourceParam === 'AI_AGENT' && { firstSeenAt: { gte: newArrivalSince() } }) },
-            }),
+            where: {
+                ...PUBLISHED_FRAGRANCE,
+                ...(sourceParam && isFragranceSource(sourceParam) && {
+                    source: sourceParam,
+                    ...(sourceParam === 'AI_AGENT' && { firstSeenAt: { gte: newArrivalSince() } }),
+                }),
+            },
             include: {
                 author: { select: { id: true, name: true, email: true, image: true, profileImage: true, role: true } }
             },

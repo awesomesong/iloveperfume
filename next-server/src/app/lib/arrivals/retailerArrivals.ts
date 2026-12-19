@@ -100,7 +100,7 @@ function toCandidate(brand: ClosedBrand, product: ProductPage, official: Officia
 }
 
 /** 판정이 끝나지 않은 탈락 — 판매처 주소를 기록하지 않고 다음에 다시 본다 */
-const RETRYABLE: readonly ValidationRejectReason[] = ["noResponse", "overLimit"];
+const RETRYABLE: readonly ValidationRejectReason[] = ["noResponse", "overLimit", "imageUnchecked"];
 
 export type RetailerFillOptions = {
   /** 열어 볼 판매처 상품 페이지 수 */

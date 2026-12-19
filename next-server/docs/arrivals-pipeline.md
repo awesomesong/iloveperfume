@@ -18,14 +18,15 @@ Vercel Cron (vercel.json, 매일 01:00 UTC = 10:00 KST)
        5. validateDescriptions id 대조 · 향수 판정 · 확신도 · 이름이 제목에 있는지 · 설명 길이/한국어 · 노트 표기(용어집) · 최대 10건
           settleNews          기사에서 온 후보는 향수 이름이 여기서 정해지므로 이때 이름 중복을 확인한다
        6. saveAsFragrances    Fragrance 저장 — 바로 공개 (officialUrl unique → 중복 실행에도 안전)
-       7. maintainSources     시간이 남으면 수집 대상 관리를 한 단계 진행 (판정 → 공식 사이트 찾기 → 브랜드 찾기)
+       7. refreshImages       저장된 수집 향수의 사진 주소 살리기 — 안 열리는(404·410) 사진을 1번에서 읽은 새 주소로 바꾸거나 빼고, 다시 열리면 되돌린다
+       8. maintainSources     시간이 남으면 수집 대상 관리를 한 단계 진행 (판정 → 공식 사이트 찾기 → 브랜드 찾기)
 ```
 
-실행 순서는 코드가 정하고 LLM은 4번(소개문)과 7번의 공식 사이트 찾기(웹 검색)에서만 쓴다. 에이전트 루프가 아닌 고정 파이프라인이다.
+실행 순서는 코드가 정하고 LLM은 4번(소개문)과 8번의 공식 사이트 찾기(웹 검색)에서만 쓴다. 에이전트 루프가 아닌 고정 파이프라인이다.
 브랜드명·공식 URL·이미지·날짜는 공식 사이트에서 코드가 가져오므로 LLM이 틀리게 만들 수 없다.
 LLM이 쓰는 것은 이름 표기(제목과 대조)와 소개문뿐이다. 노트는 LLM이 원문에서 이름을 골라내기만 하고, 한국어 표기는 코드가 정한다(아래 "노트 번역 규칙").
 
-크론 실행 시간 제한(60초) 때문에 단계마다 시간 한도가 있다: 수집 14초(`COLLECT_BUDGET_MS`), 수집 대상 관리는 28초 안에 앞 단계가 끝났을 때만 22초(`MAINTENANCE_*`). 한도를 넘긴 일은 버리지 않고 다음 실행에서 이어서 한다.
+크론 실행 시간 제한(60초) 때문에 단계마다 시간 한도가 있다: 수집 14초(`COLLECT_BUDGET_MS`), 사진 확인 5초(`IMAGE_CHECK_BUDGET_MS`), 수집 대상 관리는 28초 안에 앞 단계가 끝났을 때만 22초(`MAINTENANCE_*`). 한도를 넘긴 일은 버리지 않고 다음 실행에서 이어서 한다.
 
 ## 소개문이 짧은 상품 (`fillThinBodies`)
 
@@ -57,6 +58,7 @@ LLM이 쓰는 것은 이름 표기(제목과 대조)와 소개문뿐이다. 노�
 | `collectArrivals.ts` | 수집 (SHOPIFY·SITEMAP 공용 결과 형식) |
 | `filterArrivals.ts` | 규칙 필터, 이름 정리(`cleanName`), DB 중복 제외 |
 | `describeArrivals.ts` · `noteGlossary.ts` | 소개문 작성·검증, 노트 용어집 — **노트 표기를 바꾸거나 단어를 추가할 때는 용어집에서** |
+| `refreshImages.ts` | 저장된 수집 향수의 사진 주소 살리기 — 안 열리는 사진을 새 주소로 바꾸거나 빼기, 다시 열리면 되돌리기 |
 | `newsArrivals.ts` | 출시 기사에서 등록 — 기사 고르기·읽기, 판정 뒤 중복 정리 |
 | `probeSource.ts` | 사이트 자동 판정 (수집 가능 / 불가 / 보류) |
 | `discoverBrands.ts` | 판매처에서 브랜드 후보 찾기 |
@@ -309,6 +311,7 @@ curl -H "Authorization: Bearer $CRON_SECRET" "http://localhost:3001/api/cron/per
 
 ## DB 마이그레이션
 
+- `20261219000000_fragrance_broken_images` — `Fragrance.brokenImages` 추가(기본값 빈 배열). 기존 데이터는 바꾸지 않는다. 적용하지 않고 배포하면 향수 조회가 모두 실패한다.
 - `20261126000000_arrival_awareness` — `ArrivalSource.awareness`, `awarenessAt` 추가. 적용 뒤 `?maintain=measure&limit=100`을 한 번 돌려야 수집이 다시 시작된다(재지 않은 브랜드는 수집하지 않으므로).
 
 - `20261117000000_fragrance_arrivals` — `Fragrance.source`, `Fragrance.officialUrl`(unique), `FragranceBlockedUrl` 추가.
@@ -328,7 +331,12 @@ npx prisma generate
 - 자동 요청을 막는 사이트(403·봇 차단)와 robots.txt가 금지하는 경로는 읽지 않는다. 우회 수단(헤더 위장 강화, 프록시, 헤드리스 브라우저)을 넣지 않는다.
 - 같은 사이트에는 1초 간격으로 요청하고(`REQUEST_GAP_MS`), 하루에 여는 상품 페이지 수를 제한한다.
 - 공식 사이트의 소개문을 그대로 싣지 않는다. 소개문을 근거로 쓴 한국어 요약과 공식 제품 페이지 링크만 싣는다.
-- 이미지는 재호스팅하지 않고 공식 사이트의 이미지 주소를 그대로 링크한다. 브랜드가 이미지를 바꾸거나 지우면 화면에서 빠진다. Vercel 사진 변환은 쓰지 않고, Shopify 사진은 주소의 `width`로 줄여 받는다(`src/app/lib/imageSrc.ts`).
+- 이미지는 재호스팅하지 않고 공식 사이트의 이미지 주소를 그대로 링크한다. Vercel 사진 변환은 쓰지 않고, Shopify 사진은 주소의 `width`로 줄여 받는다(`src/app/lib/imageSrc.ts`).
+  - 브랜드가 사진을 다시 올리면 옛 파일이 지워져 404가 난다(2026-12 톰포드: 파일 이름 끝의 무작위 문자열이 바뀜). 크론이 매번 `refreshImages`로 확인해, 이번 수집에서 같은 향수를 읽었으면 열리는 새 사진으로 바꾸고, 아니면 안 열리는(404·410) 사진만 뺀다. 관리자가 올린 사진은 늘 남긴다.
+  - 뺀 주소는 지우지 않고 `brokenImages`에 둔다. 몇 시간 뒤 다시 열리는 일이 있어서다(톰포드 9개, 2026-12-19). 열리면 되돌린다. 403·시간 초과는 지워졌다고 볼 수 없어 빼지 않는다.
+  - 열리는 사진이 하나도 없으면 향수를 숨긴다(`PUBLISHED_FRAGRANCE`: 목록·상세·추천·스캔 매칭·사이트맵). 리뷰는 남고, 사진이 다시 열리거나 관리자가 `/perfume/<slug>/edit`에서 사진을 올리면 다시 보인다. 숨긴 향수는 `[arrivals] pipeline run` 로그의 `images.hidden`에 남는다.
+  - 새 향수는 LLM에 넘기기 전에 사진을 확인해(`keepOpenImages`) 열리는 사진만 저장하고, 하나도 없으면 등록하지 않는다(`imageNotOpen`). 시간 초과·서버 오류 때문이면 다음 실행에서 다시 본다(`imageUnchecked`).
+  - Salesforce 쇼핑몰(로에베)은 구조화 데이터에 외부 접근이 막힌 내부 서버 주소와 가로로 자르는 옵션(`sh`)을 적는다. 저장할 때 `toImageUrls`가 공식 사이트 주소로 바꾸고 `sh`를 뺀다.
 - 상세 화면이 `description`·`notes`를 HTML로 렌더링하므로, 검증 단계에서 태그와 꺾쇠(`<`, `>`)를 모두 제거한다. 외부 데이터에서 온 글을 이 단계를 거치지 않고 저장하면 안 된다.
 - 요청에는 `Accept-Language`를 빈 값으로 보낸다. 이 헤더가 있으면 스토어가 요청 IP의 국가용 목록으로 줄여서 응답한다(DEDCOOL에서 확인).
 - 수집된 향수에는 작성자가 없다(`authorEmail = null`). 수정·삭제는 관리자만 할 수 있다.

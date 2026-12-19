@@ -255,7 +255,7 @@ export async function collectLaunchNews(
 }
 
 /** 다시 판단해도 결과가 같을 탈락 사유 — 이런 기사는 다시 읽지 않는다. 그 밖(응답 누락·한도 초과 등)은 다음 실행에서 다시 본다 */
-const FINAL_REJECTIONS: readonly ValidationRejectReason[] = ["notPerfume", "lowConfidence", "nameMismatch"];
+const FINAL_REJECTIONS: readonly ValidationRejectReason[] = ["notPerfume", "lowConfidence", "nameMismatch", "imageNotOpen"];
 
 /**
  * LLM 판정이 끝난 기사 후보를 정리한다.

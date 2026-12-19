@@ -1,3 +1,4 @@
+import { PUBLISHED_FRAGRANCE } from "@/src/app/types/fragrance";
 import prisma from '@/prisma/db';
 
 export interface SimilarFragrance {
@@ -102,6 +103,7 @@ export async function findSimilarFragrances(
   limit = 10,
 ): Promise<SimilarFragrance[]> {
   const all = await prisma.fragrance.findMany({
+    where: PUBLISHED_FRAGRANCE,
     select: {
       slug: true,
       brand: true,

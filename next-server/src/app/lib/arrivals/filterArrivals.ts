@@ -54,12 +54,18 @@ export function cleanName(title: string, brandNames: readonly string[] = []): st
   return stripDescriptors(stripBrandPrefix(title, brandNames)) || stripDescriptors(title);
 }
 
-/** 저장할 이미지 주소 — https만 받고, 상대 주소("//cdn…", "/img/…")는 제품 주소 기준으로 푼다 */
-function toImageUrls(images: readonly string[], pageUrl: string): string[] {
+/**
+ * 저장할 이미지 주소 — https만 받고, 상대 주소("//cdn…", "/img/…")는 제품 주소 기준으로 푼다.
+ * Salesforce 쇼핑몰(로에베)은 구조화 데이터에 외부 접근이 막힌 내부 서버 주소를 적는다 — 같은 경로가 열리는 공식 사이트로 바꾼다.
+ * 이 쇼핑몰의 사진 서버(/dw/image/)는 sw·sh를 함께 주면 그 비율로 잘라 병이 잘리므로 세로(sh)를 뺀다.
+ */
+export function toImageUrls(images: readonly string[], pageUrl: string): string[] {
   const urls = new Set<string>();
   for (const src of images) {
     try {
       const url = new URL(src.trim(), pageUrl);
+      if (url.hostname.endsWith(".mobify-storefront.com")) url.host = new URL(pageUrl).host;
+      if (url.pathname.startsWith("/dw/image/")) url.searchParams.delete("sh");
       if (url.protocol === "https:") urls.add(url.href);
     } catch {
       // 주소 형식이 아니면 건너뛴다
@@ -194,7 +200,7 @@ export function filterByRules(raw: RawArrival[], now: Date = new Date()): RuleFi
   return { kept, backlog, dropped, mergedVariants };
 }
 
-const brandNamesOf = (raw: RawArrival) => [raw.source.brand, ...raw.source.aliases];
+export const brandNamesOf = (raw: RawArrival) => [raw.source.brand, ...raw.source.aliases];
 
 /**
  * 이번 실행에서 LLM에 넘길 후보를 고른다 (순수 함수).

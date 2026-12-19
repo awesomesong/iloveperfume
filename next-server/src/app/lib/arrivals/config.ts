@@ -120,6 +120,14 @@ export const RETAILER_SEARCH_TIMEOUT_MS = 40_000;
 /** 남은 시간이 이보다 적으면 새 페이지·새 검색을 시작하지 않는다 (마지막 LLM 작성 호출에 쓸 시간) */
 export const RETAILER_RESERVE_MS = 25_000;
 
+/** 저장된 수집 향수의 사진이 지워졌는지(404) 확인하는 데 쓰는 시간 — 다 못 보면 나머지는 다음 실행에서 본다 */
+export const IMAGE_CHECK_BUDGET_MS = 5_000;
+/** 실행 시작부터 이 시간이 지났으면 사진 확인을 새로 시작하지 않는다 (크론 maxDuration 60초 안에 끝나도록) */
+export const IMAGE_CHECK_END_MS = 45_000;
+/** 사진을 동시에 확인하는 향수 수 — 향수마다 사진은 최대 MAX_IMAGES장이다 */
+export const IMAGE_CHECK_CONCURRENCY = 8;
+export const IMAGE_CHECK_TIMEOUT_MS = 4_000;
+
 /** 수집·작성 뒤 시간이 이만큼 안 지났을 때만 수집 대상 관리(찾기·판정)를 한 단계 진행한다 — 크론 실행 시간 제한(60초) 때문 */
 export const MAINTENANCE_START_LIMIT_MS = 28_000;
 /** 수집 대상 관리 한 단계에 쓰는 시간 */

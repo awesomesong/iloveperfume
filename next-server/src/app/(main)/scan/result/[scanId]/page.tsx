@@ -1,3 +1,4 @@
+import { PUBLISHED_FRAGRANCE } from "@/src/app/types/fragrance";
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import prisma from '@/prisma/db';
@@ -39,7 +40,7 @@ export default async function ScanResultPage({ params }: Props) {
 
   const matched = scan.matchedSlug
     ? await prisma.fragrance.findUnique({
-        where: { slug: scan.matchedSlug },
+        where: { slug: scan.matchedSlug, ...PUBLISHED_FRAGRANCE },
         select: { slug: true, brand: true, name: true, images: true },
       })
     : null;
