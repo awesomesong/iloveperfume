@@ -99,6 +99,16 @@ describe("수집 향수 사진 주소 살리기", () => {
     expect(saved()).toEqual([[brandNew]]);
   });
 
+  it("Cloudinary 설정이 없으면 관리자 사진을 구별할 수 없으므로 아무것도 바꾸지 않는다", async () => {
+    vi.stubEnv("CLOUDINARY_CLOUD_NAME", "");
+    statusOf = { [OLD]: 404 };
+    stored([ADMIN, OLD]);
+
+    await refreshImages([raw([NEW])], { deadline: later() }).catch(() => {});
+
+    expect(saved()).toEqual([]);
+  });
+
   it("사진을 확인하다 시간이 다 되면 새 사진까지 확인하지 않고 멈춘다", async () => {
     stored([OLD]);
     vi.stubGlobal(

@@ -27,6 +27,10 @@ export async function refreshImages(
   collected: readonly RawArrival[],
   { deadline, dryRun = false }: { deadline: number; dryRun?: boolean },
 ): Promise<ImageRefreshResult> {
+  // 이 값이 없으면 관리자가 올린 사진을 알아보지 못해 덮어쓴다
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  if (!cloudName) throw new Error("CLOUDINARY_CLOUD_NAME이 없어 사진 주소를 확인하지 않음");
+
   // 브랜드가 상품 주소를 향초 같은 다른 상품에 다시 쓰는 일이 있어 향수만 본다
   const listed = new Map(collected.filter(isPerfumeArrival).map((raw) => [raw.url, raw]));
   const rows = await prisma.fragrance.findMany({
@@ -56,7 +60,7 @@ export async function refreshImages(
         if ((await Promise.all(latest.map((url) => imageStatus(url, deadline)))).some((status) => status !== "ok")) continue;
 
         // 관리자가 올린 사진은 지워지지 않았으면 남긴다
-        const own = before.filter((url, i) => current[i] !== "gone" && isUploaded(url));
+        const own = before.filter((url, i) => current[i] !== "gone" && isUploaded(url, cloudName));
         const images = [...own, ...latest].slice(0, Math.max(MAX_IMAGES, own.length));
         if (!dryRun) {
           // 확인하는 사이 관리자가 사진을 고쳤으면 덮어쓰지 않는다
@@ -73,7 +77,7 @@ export async function refreshImages(
 }
 
 /** 향수 수정 화면에서 올린 사진인지 — 우리 Cloudinary 계정 주소다 (브랜드도 Cloudinary를 쓸 수 있어 계정 이름까지 본다) */
-const isUploaded = (url: string) => url.includes(`//res.cloudinary.com/${process.env.CLOUDINARY_CLOUD_NAME}/`);
+const isUploaded = (url: string, cloudName: string) => url.includes(`//res.cloudinary.com/${cloudName}/`);
 
 /**
  * 사진이 열리는지 — 본문은 받지 않고 상태 코드와 형식만 본다. 403·시간 초과는 지워졌다고 볼 수 없어 unknown이다.
