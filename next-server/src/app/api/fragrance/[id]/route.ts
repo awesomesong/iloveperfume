@@ -83,6 +83,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<IParams>
                 name: nextName,
                 slug: nextSlug,
                 images: Array.isArray(images) ? images : existing.images,
+                // 사진을 직접 고쳤으면 크론이 예전에 뺀 사진을 되돌리지 않게 한다
+                ...(Array.isArray(images) && images.join() !== existing.images.join() && { brokenImages: [] }),
                 description: description ?? existing.description,
                 notes: notesValue,
             },

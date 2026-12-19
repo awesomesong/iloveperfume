@@ -14,6 +14,8 @@
 | 이미지 | `FallbackNextImage` | 수집된 향수는 공식 사이트 이미지를 재호스팅 없이 링크한다 — Vercel 사진 변환은 전체로 꺼져 있고, Cloudinary·Shopify 사진만 `cdnWidth`(보이는 폭의 2~3배)로 줄여 받는다. 줄인 사진 → 원본 → 대체 그림 순서로 시도하므로 향수 이미지는 `next/image`로 직접 그리지 않는다 |
 | 스켈레톤 | `FragranceCardSkeleton` × 12 | 같은 `.fragrance-list` 그리드 안에 그린다 |
 
+열리는 사진이 하나도 없는 향수(`images`가 빈 것)는 목록·상세(404)·추천·스캔 매칭·사이트맵에서 숨긴다. 공개 화면에서 향수를 읽을 때는 `PUBLISHED_FRAGRANCE` 조건을 쓴다. 안 열리는 사진은 수집 크론이 뺀다([docs/arrivals-pipeline.md](<../../../../docs/arrivals-pipeline.md>)).
+
 상세(`FragranceDetail`)에서 수집된 향수(`source = AI_AGENT`)는:
 
 - 작성자 자리에 `.meta-line`으로 "브랜드 공식 사이트 정보를 바탕으로 자동 수집"을 적는다. 출처가 언론의 출시 기사면 "언론 보도를 바탕으로 자동 수집"으로 적는다.

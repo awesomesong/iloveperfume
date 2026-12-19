@@ -79,6 +79,7 @@ export type ValidationRejectReason =
   | "lowConfidence"
   | "nameMismatch"
   | "badDescription"
+  | "imageNotOpen"
   | "overLimit";
 
 export type ValidationResult = {

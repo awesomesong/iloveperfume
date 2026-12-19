@@ -1,3 +1,4 @@
+import { PUBLISHED_FRAGRANCE } from "@/src/app/types/fragrance";
 import prisma from "@/prisma/db";
 
 export interface MatchedFragrance {
@@ -109,6 +110,7 @@ export async function findFragranceMatch(
   const aiCanonical = canonicalBrand(aiBrand);
 
   const fragrances = await prisma.fragrance.findMany({
+    where: PUBLISHED_FRAGRANCE,
     select: {
       slug: true,
       brand: true,

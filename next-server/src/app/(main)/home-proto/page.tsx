@@ -1,3 +1,4 @@
+import { PUBLISHED_FRAGRANCE } from "@/src/app/types/fragrance";
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -20,6 +21,7 @@ async function getHomeData() {
   const [arrivals, news] = await Promise.all([
     // 수집된 신제품이 먼저, 모자라면 최근 등록 향수로 채운다(신제품이 6개보다 적을 때가 많다)
     prisma.fragrance.findMany({
+      where: PUBLISHED_FRAGRANCE,
       orderBy: [{ firstSeenAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }],
       take: 6,
       select: { id: true, slug: true, brand: true, name: true, images: true, firstSeenAt: true },

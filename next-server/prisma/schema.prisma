@@ -186,33 +186,35 @@ enum FragranceSource {
 }
 
 model Fragrance {
-  id          String                       @id @default(cuid())
-  brand       String
-  name        String
-  slug        String                       @unique
-  images      String[]
-  description String
-  notes       String?
-  authorEmail String?
-  createdAt   DateTime                     @default(now())
-  updatedAt   DateTime                     @updatedAt
-  scoreA      Float?
-  scoreB      Float?
-  scoreC      Float?
-  scoreD      Float?
-  scoreE      Float?
+  id           String                       @id @default(cuid())
+  brand        String
+  name         String
+  slug         String                       @unique
+  images       String[]
+  // 열리지 않아 images에서 뺀 사진 주소 (수집 향수만) — 다시 열리면 크론이 images로 되돌린다
+  brokenImages String[]                     @default([])
+  description  String
+  notes        String?
+  authorEmail  String?
+  createdAt    DateTime                     @default(now())
+  updatedAt    DateTime                     @updatedAt
+  scoreA       Float?
+  scoreB       Float?
+  scoreC       Float?
+  scoreD       Float?
+  scoreE       Float?
   // pgvector는 Prisma 1급 지원 타입이 아니라 Unsupported로 표시만 — 실제 사용은 $queryRaw
-  embedding   Unsupported("vector(1536)")?
-  embeddedAt  DateTime?
+  embedding    Unsupported("vector(1536)")?
+  embeddedAt   DateTime?
   // 네이버 쇼핑 판매 여부 캐시 (7일 TTL) — { available, item, fetchedAt, koreanName }
-  naverCache  Json?
+  naverCache   Json?
   // 등록 경로 — USER: /perfume/create, AI_AGENT: /api/cron/perfume-arrivals 파이프라인
-  source      FragranceSource              @default(USER)
+  source       FragranceSource              @default(USER)
   // 브랜드 공식 제품 페이지. unique로 같은 제품의 중복 수집을 막는다 (사용자 등록 건은 null)
-  officialUrl String?                      @unique
+  officialUrl  String?                      @unique
   // 공식 사이트(또는 출시 기사)에 처음 등장한 날 — "신제품" 표시 기준. 모르거나 사용자 등록이면 null
-  firstSeenAt DateTime?
-  author      User?                        @relation(fields: [authorEmail], references: [email])
+  firstSeenAt  DateTime?
+  author       User?                        @relation(fields: [authorEmail], references: [email])
 
   @@index([source, createdAt(sort: Desc)])
 }
