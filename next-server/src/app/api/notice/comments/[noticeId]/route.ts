@@ -1,4 +1,5 @@
 import { requireUser } from '@/src/app/lib/apiAuth';
+import { PUBLIC_COMMENT_SELECT } from '@/src/app/lib/author';
 import prisma from '../../../../../../prisma/db';
 import { NextRequest, NextResponse } from "next/server";
 import { queueSocketEvents } from '@/src/app/lib/socketServer/emitSocketEvents';
@@ -39,24 +40,7 @@ export async function GET(
             }),
             take: limit,
             skip: cursor ? 1 : 0,
-            select: {
-                id: true,
-                text: true,
-                authorEmail: true,
-                createdAt: true,
-                updatedAt: true,
-                noticeId: true,
-                author: {
-                    select: {
-                        id: true,
-                        name: true,
-                        email: true,
-                        image: true,
-                        profileImage: true,
-                        role: true,
-                    }
-                },
-            }
+            select: PUBLIC_COMMENT_SELECT,
         });
         return NextResponse.json({comments, commentsCount}, { status: 200 });
     } catch (e) {
@@ -86,9 +70,7 @@ export async function POST(
                 text,
                 authorEmail: user.email,
             },
-            include: {
-                author: { select: { id: true, name: true, email: true, image: true, profileImage: true, role: true } },
-            },
+            select: PUBLIC_COMMENT_SELECT,
         });
 
         // 다른 접속자 화면에 새 댓글 반영 (작성자 화면은 이미 반영함)

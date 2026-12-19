@@ -1,15 +1,6 @@
 import type { CommentType } from "@/src/app/types/comments";
 import type { NewsCategory, NoticeStatus } from "@/src/app/lib/news/categories";
 
-// 댓글 작성자 (comments.ts, FormComment에서 사용)
-export type Author = {
-  name: string;
-  email: string;
-  image: string;
-  id?: string;
-  role?: string;
-};
-
 // 향수 뉴스 목록 카드
 export interface Notice {
   id: string;

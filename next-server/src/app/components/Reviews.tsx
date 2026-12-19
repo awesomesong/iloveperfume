@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import ILPUserAvatar from "./ILPUserAvatar";
+import { canEditAuthored } from "@/src/app/lib/author";
 import { getFragranceReviews } from "@/src/app/lib/getFragranceReviews";
 import { Fragment, useEffect, useState } from "react";
 import { useInView } from "react-intersection-observer";
@@ -212,10 +213,7 @@ const Reviews = ({ id, name, user }: ReviewsProps) => {
                       authorName={review.author?.name}
                       authorImage={review.author?.image}
                       createdAt={review.createdAt}
-                      canEdit={
-                        user?.role === "admin" ||
-                        user?.email === review.author?.email
-                      }
+                      canEdit={canEditAuthored(user, review.author)}
                       isEditing={editingId === review.id}
                       isUpdating={isUpdatingReview}
                       onStartEdit={() => setEditingId(review.id)}

@@ -2,6 +2,7 @@ import prisma from '../../../../prisma/db';
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from 'next/cache';
 import { requireUser } from '../../lib/apiAuth';
+import { omitAuthorEmail, PUBLIC_AUTHOR_SELECT } from '../../lib/author';
 import { generateBrandIndexSlug } from '../../lib/fragranceSlug';
 import { isFragranceSource, newArrivalSince, PUBLISHED_FRAGRANCE } from '../../types/fragrance';
 
@@ -27,7 +28,7 @@ export async function GET(req: NextRequest) {
                 }),
             },
             include: {
-                author: { select: { id: true, name: true, email: true, image: true, profileImage: true, role: true } }
+                author: { select: PUBLIC_AUTHOR_SELECT }
             },
             orderBy: [
                 { createdAt: 'desc' },
@@ -42,7 +43,7 @@ export async function GET(req: NextRequest) {
             skip: cursor ? 1 : 0,
         });
 
-        return NextResponse.json({ fragrances }, { status: 200 });
+        return NextResponse.json({ fragrances: fragrances.map(omitAuthorEmail) }, { status: 200 });
     } catch (error) {
         console.error('Error fetching fragrance:', error);
         return NextResponse.json({ message: '향수 정보를 가져오는데 실패했습니다.' }, { status: 500 });
@@ -83,16 +84,14 @@ export async function POST(req: Request) {
                 authorEmail: user.email,
             },
             include: {
-                author: {
-                    select: { id: true, name: true, email: true, image: true, profileImage: true },
-                },
+                author: { select: PUBLIC_AUTHOR_SELECT },
             },
         });
 
         // SSG로 미리 빌드된 슬러그 목록에 없는 신규 향수라, 첫 조회 전에 캐시를 채워둠
         revalidatePath(`/perfume/${newFragrance.slug}`);
 
-        return NextResponse.json({ newFragrance }, { status: 200 });
+        return NextResponse.json({ newFragrance: omitAuthorEmail(newFragrance) }, { status: 200 });
     } catch (error: unknown) {
         if (error && typeof error === 'object' && 'code' in error && (error as { code: string }).code === 'P2002') {
             return NextResponse.json({ message: '이미 존재하는 슬러그입니다.' }, { status: 400 });

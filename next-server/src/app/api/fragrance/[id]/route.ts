@@ -2,6 +2,7 @@ import prisma from '../../../../../prisma/db';
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from 'next/cache';
 import { requireOwner } from '../../../lib/apiAuth';
+import { omitAuthorEmail, PUBLIC_AUTHOR_SELECT } from '../../../lib/author';
 import { generateBrandIndexSlug } from '../../../lib/fragranceSlug';
 
 interface IParams {
@@ -20,7 +21,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<IParam
                 ]
             },
             include: {
-                author: { select: { id: true, name: true, email: true, image: true, profileImage: true, role: true } }
+                author: { select: PUBLIC_AUTHOR_SELECT }
             }
         });
 
@@ -28,7 +29,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<IParam
             return NextResponse.json({ message: '향수를 찾을 수 없습니다.' }, { status: 404 });
         }
 
-        return NextResponse.json({ fragrance }, { status: 200 });
+        return NextResponse.json({ fragrance: omitAuthorEmail(fragrance) }, { status: 200 });
     } catch (e) {
         console.error('[GET /api/fragrance/[id]] error:', e);
         return NextResponse.json({ message: '예상치 못한 오류가 발생했습니다.'}, { status: 500 });
@@ -89,9 +90,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<IParams>
                 notes: notesValue,
             },
             include: {
-                author: {
-                    select: { id: true, name: true, email: true, image: true, profileImage: true },
-                },
+                author: { select: PUBLIC_AUTHOR_SELECT },
             },
         });
 
@@ -102,7 +101,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<IParams>
             revalidatePath(`/perfume/${existing.slug}`);
         }
 
-        return NextResponse.json({ updatedFragrance }, { status: 200 });
+        return NextResponse.json({ updatedFragrance: omitAuthorEmail(updatedFragrance) }, { status: 200 });
     } catch (error: unknown) {
         console.error("[PATCH /api/fragrance/[id]]", error);
         const message = error instanceof Error ? error.message : "Something went wrong!";
@@ -148,7 +147,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<IParams
         // SSG로 미리 빌드된 정적 페이지가 삭제 후에도 남아있지 않도록 캐시 무효화
         revalidatePath(`/perfume/${existing.slug}`);
 
-        return NextResponse.json({ deletedFragrance }, { status: 200 });
+        return NextResponse.json({ deletedFragrance: omitAuthorEmail(deletedFragrance) }, { status: 200 });
     } catch (error: unknown) {
         console.error("[DELETE /api/fragrance/[id]]", error);
         return NextResponse.json({ message: 'Something went wrong!' }, { status: 500 });

@@ -49,7 +49,7 @@ export default function FragranceDetail({ slug, fragrance: initialFragrance, kor
         slug={slug}
         brand={fragrance.brand ?? ''}
         name={fragrance.name ?? ''}
-        authorEmail={fragrance.author?.email ?? null}
+        author={fragrance.author}
       />
 
       {fragrance.images?.length > 0 && (
