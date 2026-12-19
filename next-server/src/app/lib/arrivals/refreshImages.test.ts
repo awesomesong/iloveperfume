@@ -73,12 +73,16 @@ describe("수집 향수 사진 주소 살리기", () => {
     expect(saved()).toEqual([]);
   });
 
-  it("관리자가 올린 사진은 열리면 바꾸지 않고, 브랜드 사진이 지워져도 남긴다", async () => {
+  it("관리자가 올린 사진은 404여도 바꾸지 않고, 브랜드 사진이 지워져도 남긴다", async () => {
     stored([ADMIN]);
     await refreshImages([raw([NEW])], { deadline: later() });
     expect(saved()).toEqual([]);
 
-    statusOf = { [OLD]: 404 };
+    statusOf = { [ADMIN]: 404 };
+    await refreshImages([raw([NEW])], { deadline: later() });
+    expect(saved()).toEqual([]);
+
+    statusOf = { [ADMIN]: 404, [OLD]: 404 };
     stored([ADMIN, OLD]);
     await refreshImages([raw([NEW])], { deadline: later() });
     expect(saved()).toEqual([[ADMIN, NEW]]);

@@ -55,12 +55,12 @@ export async function refreshImages(
       while (queue.length > 0 && !isPast(deadline)) {
         const { id, slug, images: before, latest } = queue.shift()!;
         checked += 1;
-        const current = await Promise.all(before.map((url) => imageStatus(url, deadline)));
-        if (before.length > 0 && !current.includes("gone")) continue;
+        // 관리자가 올린 사진은 확인하지 않고 늘 남긴다
+        const own = before.filter((url) => isUploaded(url, cloudName));
+        const fromBrand = before.filter((url) => !own.includes(url));
+        if (before.length > 0 && !(await Promise.all(fromBrand.map((url) => imageStatus(url, deadline)))).includes("gone")) continue;
         if ((await Promise.all(latest.map((url) => imageStatus(url, deadline)))).some((status) => status !== "ok")) continue;
 
-        // 관리자가 올린 사진은 지워지지 않았으면 남긴다
-        const own = before.filter((url, i) => current[i] !== "gone" && isUploaded(url, cloudName));
         const images = [...own, ...latest].slice(0, Math.max(MAX_IMAGES, own.length));
         if (!dryRun) {
           // 확인하는 사이 관리자가 사진을 고쳤으면 덮어쓰지 않는다
