@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("node:dns/promises", () => ({ lookup: vi.fn(async () => [{ address: "93.184.216.34", family: 4 }]) }));
+
 /**
  * 수집 향수의 사진은 공식 사이트 주소를 그대로 링크한다. 안 열리는 사진은 새 주소로 바꾸거나 빼 두고(brokenImages),
  * 열리는 사진이 하나도 없으면 images를 비워 숨긴다. 열리는 사진과 관리자가 올린 사진은 건드리지 않는다.

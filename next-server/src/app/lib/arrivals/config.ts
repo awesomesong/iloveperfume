@@ -115,15 +115,21 @@ export const BACKFILL_BATCH_BUDGET_MS = 35_000;
 
 /** 판매처에서 공식 사이트를 읽을 수 없는 브랜드의 향수를 찾을 때 1회 실행에 여는 상품 페이지 수 */
 export const RETAILER_PAGES_PER_RUN = 8;
-/** 공식 상품 페이지를 찾는 웹 검색 1회의 시간 한도 */
+/** 크론이 하루에 웹 검색(유료)으로 공식 상품 페이지를 찾는 향수 수 — 한꺼번에 채울 때는 여는 페이지 수만큼 한다 */
+export const RETAILER_SEARCHES_PER_RUN = 2;
+/** 공식 상품 페이지를 찾는 웹 검색 1회의 시간 한도 — 남은 시간이 더 짧으면 그만큼만 기다린다 */
 export const RETAILER_SEARCH_TIMEOUT_MS = 40_000;
-/** 남은 시간이 이보다 적으면 새 페이지·새 검색을 시작하지 않는다 (마지막 LLM 작성 호출에 쓸 시간) */
-export const RETAILER_RESERVE_MS = 25_000;
+/** 검색에 줄 수 있는 시간이 이보다 짧으면 시작하지 않는다 (돈만 쓰고 답을 못 받는다) */
+export const RETAILER_MIN_SEARCH_MS = 15_000;
+/** 마지막 LLM 작성·저장에 남겨 둘 시간. 크론은 시작 50초를 기한으로 주므로(60초 제한) 최소 검색 시간과 더해 50초보다 짧아야 한다 */
+export const RETAILER_RESERVE_MS = 15_000;
 
 /** 저장된 수집 향수의 사진이 지워졌는지(404) 확인하는 데 쓰는 시간 — 다 못 보면 나머지는 다음 실행에서 본다 */
 export const IMAGE_CHECK_BUDGET_MS = 5_000;
 /** 실행 시작부터 이 시간이 지났으면 사진 확인을 새로 시작하지 않는다 (크론 maxDuration 60초 안에 끝나도록) */
 export const IMAGE_CHECK_END_MS = 45_000;
+/** 같은 사진 서버에 동시에 보내는 요청 수 */
+export const IMAGE_REQUESTS_PER_HOST = 8;
 /** 사진을 동시에 확인하는 향수 수 — 향수마다 사진은 최대 MAX_IMAGES장이다 */
 export const IMAGE_CHECK_CONCURRENCY = 8;
 export const IMAGE_CHECK_TIMEOUT_MS = 4_000;
@@ -265,6 +271,8 @@ export const NOTE_NAME_MAX_LENGTH = 40;
  */
 export const OPENAI_MODEL = OPENAI_TEXT_MODEL;
 export const OPENAI_TIMEOUT_MS = 45_000;
+/** 신제품 크론에서 실행 시작부터 이 시간 안에 LLM 답을 받는다 — 저장할 시간을 남긴다 (실행 시간 제한 60초) */
+export const PIPELINE_LLM_END_MS = 52_000;
 
 export const DESKTOP_USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";

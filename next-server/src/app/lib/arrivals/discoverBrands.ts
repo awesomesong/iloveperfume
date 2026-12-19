@@ -70,8 +70,8 @@ export function productShaped(urls: readonly string[]): string[] {
  */
 export function pickSpread(urls: readonly string[], count: number, offset: number): string[] {
   if (urls.length <= count) return [...urls];
-  const step = Math.floor(urls.length / count);
-  return Array.from({ length: count }, (_, i) => urls[((offset % step) + i * step) % urls.length]);
+  const step = Math.ceil(urls.length / count); // 내리면 목록 끝이 어느 날에도 뽑히지 않는다
+  return [...new Set(Array.from({ length: count }, (_, i) => urls[((offset % step) + i * step) % urls.length]))];
 }
 
 export type DiscoverOptions = {

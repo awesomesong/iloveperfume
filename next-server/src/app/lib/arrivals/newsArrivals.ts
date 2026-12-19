@@ -56,7 +56,8 @@ export type LaunchArticle = {
 };
 
 /** 기사 한 건을 어떻게 끝냈는지 — saved: 이 기사로 향수를 등록했다 */
-export type NewsOutcome = { sourceId: string; url: string; saved: boolean; publishedAt: Date };
+/** saved: null이면 한 번 실패해 다시 볼 주소 (판매처 검색에서만 쓴다) */
+export type NewsOutcome = { sourceId: string; url: string; saved: boolean | null; publishedAt: Date };
 
 /** 기사 기록 저장소 — 실제로는 DB(sourceStore), 시험에서는 메모리 */
 export type NewsStore = {

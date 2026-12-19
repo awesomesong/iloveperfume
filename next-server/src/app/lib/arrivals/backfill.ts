@@ -117,7 +117,7 @@ export async function runBackfill({ limit = BACKFILL_BATCH_SIZE, deadline, dryRu
     }
     if (taken.length === 0) break;
 
-    const { accepted, rejected } = await describeArrivals(taken.flatMap(({ batch }) => batch.candidates));
+    const { accepted, rejected } = await describeArrivals(taken.flatMap(({ batch }) => batch.candidates), deadline);
     result.preview?.push(...accepted);
 
     for (const { lane, batch } of taken) {

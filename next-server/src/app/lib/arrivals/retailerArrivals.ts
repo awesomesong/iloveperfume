@@ -5,18 +5,21 @@ import {
   MIN_BODY_LENGTH,
   REQUEST_GAP_MS,
   RETAILERS,
+  RETAILER_MIN_SEARCH_MS,
   RETAILER_PAGES_PER_RUN,
   RETAILER_RESERVE_MS,
+  RETAILER_SEARCHES_PER_RUN,
   RETAILER_SEARCH_TIMEOUT_MS,
 } from "./config";
 import { describeArrivals } from "./describeArrivals";
 import { pickSpread, productShaped } from "./discoverBrands";
 import { cleanName, excludeExisting } from "./filterArrivals";
+import type { NewsOutcome } from "./newsArrivals";
 import { looksLikePerfume } from "./perfumeSignals";
 import { checkAccess } from "./probeSource";
 import { saveAsFragrances } from "./saveAsFragrances";
-import { fetchText, isPast, isRateLimited, parseProductPage, readSitemap, sleep, type ProductPage } from "./siteData";
-import { loadClosedBrands, newsStore, recordArticles, type ClosedBrand } from "./sourceStore";
+import { fetchText, isRateLimited, parseProductPage, readSitemap, sleep, type ProductPage } from "./siteData";
+import { loadClosedBrands, loadFailedSearches, newsStore, recordArticles, type ClosedBrand } from "./sourceStore";
 import { effectiveTextLength, toKey } from "./text";
 import { UNKNOWN_FIRST_SEEN, type ArrivalCandidate, type DescribedArrival, type ValidationRejectReason } from "./types";
 import { webSearchJson } from "./webSearch";
@@ -56,7 +59,7 @@ const isOnHosts = (url: string, hosts: readonly string[]) => {
 type OfficialPage = { name: string; url: string; text: string };
 
 /** 브랜드 공식 도메인 안에서만 검색해 그 향수의 공식 상품 페이지 내용을 가져온다. 못 찾았거나 출처가 공식 도메인이 아니면 null */
-async function findOfficialPage(brand: ClosedBrand, retailerName: string, apiKey: string): Promise<OfficialPage | null> {
+async function findOfficialPage(brand: ClosedBrand, retailerName: string, apiKey: string, timeoutMs: number): Promise<OfficialPage | null> {
   const hosts = brand.hosts.map(bareHost);
   const { text, sourceUrls } = await webSearchJson({
     apiKey,
@@ -66,7 +69,7 @@ async function findOfficialPage(brand: ClosedBrand, retailerName: string, apiKey
     ],
     schemaName: "official_perfume_page",
     schema: RESPONSE_SCHEMA,
-    timeoutMs: RETAILER_SEARCH_TIMEOUT_MS,
+    timeoutMs,
     allowedDomains: hosts,
   });
   let page: Partial<OfficialPage> & { found?: boolean };
@@ -99,11 +102,11 @@ function toCandidate(brand: ClosedBrand, product: ProductPage, official: Officia
   };
 }
 
-/** 판정이 끝나지 않은 탈락 — 판매처 주소를 기록하지 않고 다음에 다시 본다 */
+/** 판정이 끝나지 않은 탈락 — 다음에 한 번 더 본다 */
 const RETRYABLE: readonly ValidationRejectReason[] = ["noResponse", "overLimit", "imageUnchecked"];
 
 export type RetailerFillOptions = {
-  /** 열어 볼 판매처 상품 페이지 수 */
+  /** 열어 볼 판매처 상품 페이지 수. 지정하면(한꺼번에 채우기) 검색도 그 수까지 한다 */
   pages?: number;
   deadline: number;
   /** true면 저장·기록 없이 결과만 돌려준다 */
@@ -115,6 +118,8 @@ export type RetailerFillResult = {
   pagesRead: number;
   /** 대상 브랜드의 향수 단품으로 확인한 상품 수 */
   matched: number;
+  /** 웹 검색(유료)을 한 향수 수 */
+  searched: number;
   /** 공식 페이지를 찾은 수 */
   found: number;
   saved: number;
@@ -123,9 +128,11 @@ export type RetailerFillResult = {
   preview?: DescribedArrival[];
 };
 
-export async function runRetailerFill({ pages = RETAILER_PAGES_PER_RUN, deadline, dryRun = false }: RetailerFillOptions): Promise<RetailerFillResult> {
+export async function runRetailerFill({ pages: requestedPages, deadline, dryRun = false }: RetailerFillOptions): Promise<RetailerFillResult> {
   const startedAt = Date.now();
-  const result: RetailerFillResult = { brands: 0, pagesRead: 0, matched: 0, found: 0, saved: 0, skipped: {}, durationMs: 0, ...(dryRun && { preview: [] }) };
+  const pages = requestedPages ?? RETAILER_PAGES_PER_RUN;
+  const maxSearches = requestedPages ?? RETAILER_SEARCHES_PER_RUN;
+  const result: RetailerFillResult = { brands: 0, pagesRead: 0, matched: 0, searched: 0, found: 0, saved: 0, skipped: {}, durationMs: 0, ...(dryRun && { preview: [] }) };
   const skip = (reason: string) => (result.skipped[reason] = (result.skipped[reason] ?? 0) + 1);
   const apiKey = openaiKey("collect");
   if (!apiKey) throw new Error("OPENAI_API_KEY missing");
@@ -133,13 +140,18 @@ export async function runRetailerFill({ pages = RETAILER_PAGES_PER_RUN, deadline
   const brands = await loadClosedBrands();
   result.brands = brands.length;
   const brandByName = new Map(brands.flatMap((brand) => [brand.brand, ...brand.aliases].map((name) => [toKey(name), brand] as const)));
-  const done = await newsStore.seenArticles(brands.map((brand) => brand.sourceId));
-  const hasTime = () => Date.now() + RETAILER_RESERVE_MS < deadline;
+  const sourceIds = brands.map((brand) => brand.sourceId);
+  const [done, failedOnce] = await Promise.all([newsStore.seenArticles(sourceIds), loadFailedSearches(sourceIds)]);
+  /** LLM 작성·저장 시간을 빼고 남은 시간 */
+  const timeLeft = () => deadline - RETAILER_RESERVE_MS - Date.now();
 
   /** 공식 페이지까지 찾은 후보와 그 후보가 나온 판매처 주소 */
   let batch: { candidate: ArrivalCandidate; brand: ClosedBrand; retailerUrl: string }[] = [];
-  const outcomes: { sourceId: string; url: string; saved: boolean; publishedAt: Date }[] = [];
-  const finish = (brand: ClosedBrand, url: string, saved: boolean) => outcomes.push({ sourceId: brand.sourceId, url, saved, publishedAt: new Date(startedAt) });
+  const outcomes: NewsOutcome[] = [];
+  const finish = (brand: ClosedBrand, url: string, saved: boolean | null) => outcomes.push({ sourceId: brand.sourceId, url, saved, publishedAt: new Date(startedAt) });
+
+  /** 검색했지만 등록까지 가지 못했다 — 한 번은 다시 해 보고, 두 번째면 끝낸다(같은 향수에 검색 비용을 되풀이해 쓰지 않게) */
+  const fail = (brand: ClosedBrand, url: string) => finish(brand, url, failedOnce.has(url) ? false : null);
 
   /** 모아 둔 후보를 기존 단계(중복 제외 → LLM 작성·검증 → 저장)로 넘긴다 */
   const flush = async () => {
@@ -147,7 +159,16 @@ export async function runRetailerFill({ pages = RETAILER_PAGES_PER_RUN, deadline
     batch = [];
     if (pending.length === 0) return;
     const fresh = new Set(await excludeExisting(pending.map((item) => item.candidate)));
-    const { accepted, rejected } = await describeArrivals(pending.map((item) => item.candidate).filter((candidate) => fresh.has(candidate)));
+    const described = await describeArrivals(pending.map((item) => item.candidate).filter((candidate) => fresh.has(candidate)), deadline).catch((e) => {
+      console.error("[arrivals] retailer describe failed:", e);
+      return null;
+    });
+    if (!described) {
+      for (const { brand, retailerUrl } of pending) fail(brand, retailerUrl);
+      skip("describeFailed");
+      return;
+    }
+    const { accepted, rejected } = described;
     const { saved } = dryRun ? { saved: 0 } : await saveAsFragrances(accepted);
     result.saved += saved;
     result.preview?.push(...accepted);
@@ -156,7 +177,8 @@ export async function runRetailerFill({ pages = RETAILER_PAGES_PER_RUN, deadline
     for (const { candidate, brand, retailerUrl } of pending) {
       const reason = fresh.has(candidate) ? reasonByUrl.get(candidate.officialUrl) : "alreadyRegistered";
       if (reason) skip(reason);
-      if (!reason || !RETRYABLE.includes(reason as ValidationRejectReason)) finish(brand, retailerUrl, acceptedSet.has(candidate));
+      if (reason && RETRYABLE.includes(reason as ValidationRejectReason)) fail(brand, retailerUrl);
+      else finish(brand, retailerUrl, acceptedSet.has(candidate));
     }
   };
 
@@ -166,7 +188,7 @@ export async function runRetailerFill({ pages = RETAILER_PAGES_PER_RUN, deadline
     const sitemap = await readSitemap(retailer.host, access.robots, { exhaustive: true, deadline });
     const urls = productShaped(sitemap.productUrls).filter((url) => !done.has(url)).sort();
     for (const [index, url] of pickSpread(urls, pages, Math.floor(startedAt / 86_400_000)).entries()) {
-      if (!hasTime()) break;
+      if (timeLeft() <= 0) break;
       if (index > 0) await sleep(REQUEST_GAP_MS);
       const fetched = await fetchText(url, "text/html");
       if (!fetched || isRateLimited(fetched.status)) break;
@@ -189,8 +211,19 @@ export async function runRetailerFill({ pages = RETAILER_PAGES_PER_RUN, deadline
         finish(brand, url, false);
         continue;
       }
-      if (isPast(deadline - RETAILER_RESERVE_MS - RETAILER_SEARCH_TIMEOUT_MS)) break; // 검색을 끝낼 시간이 없다 — 다음 실행에서
-      const official = await findOfficialPage(brand, product.name, apiKey);
+      // 오늘 검색할 수를 다 썼거나 검색을 끝낼 시간이 없다 — 다음 실행에서
+      if (result.searched >= maxSearches || timeLeft() < RETAILER_MIN_SEARCH_MS) break;
+      result.searched += 1;
+      let official: OfficialPage | null;
+      try {
+        official = await findOfficialPage(brand, product.name, apiKey, Math.min(RETAILER_SEARCH_TIMEOUT_MS, timeLeft()));
+      } catch (e) {
+        // 여기서 멈추고 앞에서 찾은 향수를 저장한다. 시간 초과만 실패로 센다 — 한도·키 문제는 향수 탓이 아니다
+        console.error(`[arrivals] official page search failed: ${brand.brand} —`, e);
+        skip("searchFailed");
+        if (e instanceof Error && e.name === "TimeoutError") fail(brand, url);
+        break;
+      }
       if (!official) {
         skip("officialPageNotFound");
         finish(brand, url, false);
