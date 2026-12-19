@@ -135,6 +135,25 @@ describe("수집 향수 사진 주소 살리기", () => {
     expect(saved()).toEqual([]);
   });
 
+  it("새 사진 가운데 일부만 열리면 열리는 것만으로 바로 바꾼다", async () => {
+    const [broken, slow] = ["https://cdn.example.com/broken.png", "https://cdn.example.com/slow.png"];
+    statusOf = { [OLD]: 404, [broken]: 404, [slow]: "timeout" };
+    stored([OLD]);
+
+    await refreshImages([raw([broken, NEW, slow])], { deadline: later() });
+
+    expect(saved()).toEqual([[NEW]]);
+  });
+
+  it("바꾸면 열리는 사진이 더 줄어들 때는 바꾸지 않는다", async () => {
+    statusOf = { [OLD]: 404, "https://cdn.example.com/broken.png": 404 };
+    stored([OLD, "https://cdn.example.com/a.png", "https://cdn.example.com/b.png"]);
+
+    await refreshImages([raw([NEW, "https://cdn.example.com/broken.png"])], { deadline: later() });
+
+    expect(saved()).toEqual([]);
+  });
+
   it.each(["Rose Scented Candle", "Oud Eau de Parfum"])("같은 주소가 다른 상품(%s)이 됐으면 사진을 가져오지 않는다", async (title) => {
     statusOf = { [OLD]: 404 };
     stored([OLD]);

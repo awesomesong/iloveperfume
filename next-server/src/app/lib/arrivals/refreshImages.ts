@@ -20,7 +20,7 @@ type ImageStatus = "ok" | "gone" | "unknown";
 /**
  * 저장된 수집 향수(source = AI_AGENT)의 사진 주소를 살아 있게 둔다.
  * 사진은 공식 사이트 주소를 그대로 링크하는데, 브랜드가 사진을 다시 올리면 옛 파일이 지워져 404가 난다(톰포드 2026-12).
- * 이번 수집에서 같은 향수를 읽었고, 저장된 사진이 지워졌고(404·410), 새 사진이 모두 열릴 때만 바꾼다.
+ * 이번 수집에서 같은 향수를 읽었고, 저장된 사진이 지워졌고(404·410), 열리는 새 사진이 있을 때만 그 사진으로 바꾼다.
  * 사진을 지우기만 하지는 않는다 — 404가 잠깐 나는 일이 있고, 지워진 사진은 화면이 대체 그림으로 보여 준다.
  */
 export async function refreshImages(
@@ -58,10 +58,15 @@ export async function refreshImages(
         // 관리자가 올린 사진은 확인하지 않고 늘 남긴다
         const own = before.filter((url) => isUploaded(url, cloudName));
         const fromBrand = before.filter((url) => !own.includes(url));
-        if (before.length > 0 && !(await Promise.all(fromBrand.map((url) => imageStatus(url, deadline)))).includes("gone")) continue;
-        if ((await Promise.all(latest.map((url) => imageStatus(url, deadline)))).some((status) => status !== "ok")) continue;
+        const current = await Promise.all(fromBrand.map((url) => imageStatus(url, deadline)));
+        if (before.length > 0 && !current.includes("gone")) continue;
 
-        const images = [...own, ...latest].slice(0, Math.max(MAX_IMAGES, own.length));
+        // 새 사진은 열리는 것만 쓴다. 하나도 없거나, 바꾸면 열리는 사진이 더 줄어들 때는 그대로 둔다
+        const status = await Promise.all(latest.map((url) => imageStatus(url, deadline)));
+        const fresh = latest.filter((_, i) => status[i] === "ok");
+        if (fresh.length === 0 || fresh.length < current.filter((s) => s === "ok").length) continue;
+
+        const images = [...own, ...fresh].slice(0, Math.max(MAX_IMAGES, own.length));
         if (!dryRun) {
           // 확인하는 사이 관리자가 사진을 고쳤으면 덮어쓰지 않는다
           const { count } = await prisma.fragrance.updateMany({ where: { id, images: { equals: before } }, data: { images } });
