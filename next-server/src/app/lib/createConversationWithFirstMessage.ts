@@ -26,7 +26,7 @@ type CreateConversationWithFirstMessageResponse = {
     isAIChat: boolean;
     aiAgentType: string | null;
     userIds: string[];
-    users: { id: string; name: string | null; email: string | null; image: string | null }[];
+    users: { id: string; name: string | null; image: string | null }[];
     lastMessageAt: string | null;
     existingConversation: boolean;
   };
@@ -38,7 +38,7 @@ type CreateConversationWithFirstMessageResponse = {
     createdAt: string;
     conversationId: string;
     serverCreatedAtMs: number;
-    sender: { id: string; name: string | null; email: string | null; image: string | null };
+    sender: { id: string; name: string | null; image: string | null };
     conversation: { isGroup: boolean; userIds: string[] };
   };
 };

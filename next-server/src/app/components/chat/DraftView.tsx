@@ -95,7 +95,7 @@ const DraftView: React.FC<DraftViewProps> = ({
                     <div className="shrink">
                         {isAI ? (
                             <Avatar
-                                user={targetUser ?? { image: 'None', id: null, email: null, name: null }}
+                                user={targetUser ?? { image: 'None', id: null, name: null }}
                                 isAIChat
                             />
                         ) : isGroup ? (
@@ -103,7 +103,7 @@ const DraftView: React.FC<DraftViewProps> = ({
                                 <HiUserGroup size={20} className="text-white" />
                             </div>
                         ) : (
-                            <Avatar user={targetUser ?? { image: 'None', id: null, email: null, name: null }} />
+                            <Avatar user={targetUser ?? { image: 'None', id: null, name: null }} />
                         )}
                     </div>
                     <div className="flex flex-col">

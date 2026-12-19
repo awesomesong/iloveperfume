@@ -32,8 +32,8 @@ export type MessagesInfinite = InfiniteData<MessagesPage> | undefined;
 const deriveSenderAndUser = (base: SenderUserBase) => {
   const s = base?.sender;
   const u = base?.user;
-  const user = u ?? (s ? { id: s.id, name: s.name, email: s.email, image: s.image } : undefined);
-  const sender = s ?? (u ? { id: u.id, name: u.name, email: u.email, image: u.image } : undefined);
+  const user = u ?? (s ? { id: s.id, name: s.name, image: s.image } : undefined);
+  const sender = s ?? (u ? { id: u.id, name: u.name, image: u.image } : undefined);
   return { sender: sender || {}, user: user || {} };
 };
 
@@ -76,7 +76,6 @@ const changed = (prev: Partial<FullMessageType> | Partial<UnnormalizedMessage>, 
   const ps = prev?.sender ?? {};
   const ns = next?.sender ?? {};
   if (!eq(ps.id, ns.id)) return true;
-  if (!eq(ps.email, ns.email)) return true;
 
   return false;
 };
@@ -126,7 +125,6 @@ export function normalizeMessage(message: UnnormalizedMessage): FullMessageType 
     sender: {
       id: sender.id || "",
       name: sender.name ?? null,
-      email: sender.email ?? null,
       image: sender.image ?? null,
     },
     senderId: message.senderId || sender.id || "",
@@ -166,9 +164,7 @@ const isSameClientId = (a: Partial<UnnormalizedMessage> | Partial<FullMessageTyp
 // 같은 사용자가 보낸 같은 메시지인지 확인 (중복 체크용)
 function isSameUserMessage(a: Partial<UnnormalizedMessage> | Partial<FullMessageType>, b: Partial<UnnormalizedMessage> | Partial<FullMessageType>): boolean {
   const idEq = (x?: string, y?: string) => x && y && String(x) === String(y);
-  const email = (x: Partial<UnnormalizedMessage>) => String(x?.sender?.email ?? "").trim().toLowerCase();
-  const sameSender = idEq(a?.sender?.id, b?.sender?.id) || (email(a) && email(a) === email(b));
-  if (!sameSender) return false;
+  if (!idEq(a?.sender?.id, b?.sender?.id)) return false;
   return isSameId(a, b) || isSameClientId(a, b);
 }
 
@@ -510,7 +506,6 @@ export function upsertConversationWithFirstMessage(
     sender: {
       id: getMessageSenderId(message),
       name: message.sender?.name ?? null,
-      email: message.sender?.email ?? null,
       image: message.sender?.image ?? null,
     },
     senderId: message.senderId,
@@ -834,7 +829,6 @@ export function bumpConversationOnNewMessage(
             sender: {
               id: getMessageSenderId(message),
               name: message.sender?.name || null,
-              email: message.sender?.email || null,
               image: message.sender?.image || null,
             },
             senderId: message.senderId,
@@ -883,7 +877,6 @@ export type CanonicalMessage = {
   sender: { 
     id: string;
     name: string | null;
-    email: string | null;
     image: string | null;
   };
   isAIResponse: boolean;
@@ -908,7 +901,6 @@ export const toCanonicalMsg = (raw: UnnormalizedMessage | FullMessageType): Cano
     sender: { 
       id: raw?.sender?.id ?? "",
       name: raw?.sender?.name ?? null,
-      email: raw?.sender?.email ?? null,
       image: raw?.sender?.image ?? null,
     },
     // ✅ conversation 정보 보존 (깜빡임 방지)

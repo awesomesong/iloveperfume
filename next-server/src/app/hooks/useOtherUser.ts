@@ -61,7 +61,6 @@ type MinimalConv = Pick<FullConversationType, "id" | "name" | "users">;
  * 대화 상대가 없을 때 사용하는 fallback 사용자 객체
  */
 export type FallbackUser = {
-  email: "None";
   name: "(대화상대 없음)";
   id: null;
   createdAt: null;
@@ -71,7 +70,6 @@ export type FallbackUser = {
 };
 
 const FALLBACK_USER: FallbackUser = {
-  email: "None",
   name: "(대화상대 없음)",
   id: null,
   createdAt: null,
@@ -89,11 +87,11 @@ const useOtherUser = (
   const socket = useSocket();
   const queryClient = useQueryClient();
 
-  // 1) 내 이메일 (sticky)
-  const emailCandidate = currentUser?.email ?? session?.user?.email ?? null;
-  const stickyEmail = useSticky<string | null>(emailCandidate, {
+  // 1) 내 id (sticky) — 채팅 응답에는 이메일이 없으므로 나와 상대는 id로 구분한다
+  const myIdCandidate = currentUser?.id ?? session?.user?.id ?? null;
+  const stickyMyId = useSticky<string | null>(myIdCandidate, {
     isValid: isNonEmptyString,
-    resetKey: session?.user?.email ?? currentUser?.email, // undefined면 리셋 없음
+    resetKey: session?.user?.id ?? currentUser?.id, // undefined면 리셋 없음
   });
 
   // 2) 대화방 (sticky)
@@ -180,20 +178,19 @@ const useOtherUser = (
     if (allowInvalid || !stickyConv) return FALLBACK_USER;
     const users = stickyConv.users ?? [];
     if (users.length <= 1) return FALLBACK_USER;
-    if (stickyEmail) {
-      // users는 IUserList[] 타입이므로 email 필드가 있을 수 있음
-      const other = users.find((u: IUserList) => u?.email !== stickyEmail);
+    if (stickyMyId) {
+      const other = users.find((u: IUserList) => u?.id !== stickyMyId);
       // IUserList 타입으로 반환 (실제 사용처에서도 IUserList로 사용됨)
       if (other && other.id) {
         return other as IUserList;
       }
     }
     return FALLBACK_USER;
-  }, [allowInvalid, stickyConv, stickyEmail]);
+  }, [allowInvalid, stickyConv, stickyMyId]);
 
   // 7) otherUser도 sticky (권위 신호 시 fallback 허용)
   const otherUser = useSticky(computedOtherUser, {
-    isValid: (v) => Boolean(v?.email && v.email !== "None"),
+    isValid: (v) => Boolean(v?.id),
     resetKey: stickyConv?.id, // 방 바뀌면만 초기화
     allowInvalid, // tombstone 시 fallback 반영
   });
