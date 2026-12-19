@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("node:dns/promises", () => ({ lookup: vi.fn(async () => [{ address: "93.184.216.34", family: 4 }]) }));
 
@@ -95,6 +95,45 @@ describe("용량만 다른 상품", () => {
     expect(marked).toHaveLength(2);
     expect(pending).toBe(0);
     expect(fetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("여러 번에 나눠 채우기", () => {
+  /** DB처럼 기록을 이어 가는 저장소 — 저장된 향수는 없다 */
+  const memoryStore = (names: string[]) => {
+    const entries: SeenUrl[] = names.map((name) => ({ url: `https://shop.example.com/products/${name}`, perfume: null, firstSeenAt: new Date(0) }));
+    const store: SeenStore = {
+      load: async () => entries.map((entry) => ({ ...entry })),
+      unsaved: async (urls) => new Set(urls),
+      save: async (_, { marked }) => {
+        for (const { url, perfume } of marked) entries.find((entry) => entry.url === url)!.perfume = perfume;
+      },
+    };
+    return { entries, store };
+  };
+  afterEach(() => void vi.useRealTimers());
+
+  it("향수로 확인했지만 저장하지 못한 상품은 다른 용량이 끝났어도 다시 연다", async () => {
+    const { store } = memoryStore(["rose-parfum-100ml", "rose-parfum-50ml"]);
+    bodyOf = () => `<script type="application/ld+json">${JSON.stringify({ "@type": "Product", name: "Rose Eau de Parfum", image: "https://img.com/a.jpg", description: "향" })}</script>`;
+
+    expect((await collectSitemapBacklog(source, store, 1, later())).collected).toHaveLength(1);
+    expect((await collectSitemapBacklog(source, store, 1, later())).collected).toHaveLength(1);
+  });
+
+  it("계속 오류 나는 상품이 앞에 많아도 며칠 안에 뒤의 상품을 연다", async () => {
+    const { entries, store } = memoryStore([..."abcdefghijkl"].map((letter) => `amber-${letter}x-parfum`).concat("rose-parfum"));
+    statusOf = (u) => (u.includes("amber") ? 500 : 404);
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout"] });
+
+    for (let day = 0; day < 4; day++) {
+      vi.setSystemTime(day * 86_400_000);
+      const run = collectSitemapBacklog(source, store, 1, Date.now() + 60_000);
+      await vi.advanceTimersByTimeAsync(30_000);
+      await run;
+    }
+
+    expect(entries.filter((entry) => entry.perfume !== null).map((entry) => entry.url)).toEqual(["https://shop.example.com/products/rose-parfum"]);
   });
 });
 

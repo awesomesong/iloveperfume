@@ -269,32 +269,39 @@ export async function collectSitemapBacklog(
 ): Promise<{ collected: RawArrival[]; opened: number; pending: number }> {
   const baseline = (await store.load(source.id)).filter((entry) => entry.firstSeenAt.getTime() === UNKNOWN_FIRST_SEEN.getTime());
   const unsaved = await store.unsaved(baseline.filter((entry) => entry.perfume).map((entry) => entry.url));
-  const judgedStems = new Set(baseline.filter((entry) => entry.perfume !== null && !unsaved.has(entry.url)).map((entry) => urlStem(entry.url)));
+  // 저장하지 못한 대표 주소가 있으면 그 상품은 끝난 것이 아니다 (다른 용량은 대표를 연 때 false로 적혀 있다)
+  const unsavedStems = new Set([...unsaved].map(urlStem));
+  const judgedStems = new Set(baseline.filter((entry) => entry.perfume !== null).map((entry) => urlStem(entry.url)).filter((stem) => !unsavedStems.has(stem)));
 
-  const queue: SeenUrl[] = [];
+  /** 상품마다 하나씩 열어 볼 대표 주소 */
+  const products: SeenUrl[] = [];
   /** 대표 주소가 따로 있는 다른 용량 주소 */
   const siblings: SeenUrl[] = [];
   const waiting = baseline
     .filter((entry) => entry.perfume === null || unsaved.has(entry.url))
     .sort((a, b) => perfumeUrlScore(b.url) - perfumeUrlScore(a.url) || a.url.localeCompare(b.url));
   for (const entry of waiting) {
-    if (queue.length >= limit + TROUBLED_SPARE) break; // 뒤의 주소는 다음 묶음에서 본다
     const stem = urlStem(entry.url);
     if (judgedStems.has(stem)) siblings.push(entry);
     else {
       judgedStems.add(stem);
-      queue.push(entry);
+      products.push(entry);
     }
   }
+  // 앞의 limit개가 오류면 이어서 열 주소 — 날마다 다른 곳에서 골라, 계속 오류 나는 상품이 뒤의 상품을 막지 않게 한다
+  const rest = products.slice(limit);
+  const start = rest.length > 0 ? (Math.floor(Date.now() / DAY_MS) * TROUBLED_SPARE) % rest.length : 0;
+  const queue = [...products.slice(0, limit), ...[...rest.slice(start), ...rest.slice(0, start)].slice(0, TROUBLED_SPARE)];
 
   const { collected, changed, opened, troubled } = await openPages(source, queue, deadline, limit);
-  const unopened = [...troubled, ...queue.slice(opened + troubled.length)];
+  const openedNow = new Set(queue.slice(0, opened + troubled.length).filter((entry) => !troubled.includes(entry)));
+  const unopened = products.filter((entry) => !openedNow.has(entry));
   const unopenedStems = new Set(unopened.map((entry) => urlStem(entry.url)));
   const finished = siblings.filter((entry) => !unopenedStems.has(urlStem(entry.url)));
   let pending = waiting.length - opened - finished.length;
   // 사이트는 열리는데 남은 상품만 오류면 그 상품의 문제다 — 끝낸 것으로 적지 않으면 이 사이트의 채우기가 영영 끝나지 않는다
   const left = [...troubled, ...siblings.filter((entry) => !finished.includes(entry))];
-  if (troubled.length > 0 && unopened.length === troubled.length && left.length === pending && (await fetchText(`https://${source.host}/`, "text/html"))?.status === 200) {
+  if (troubled.length > 0 && unopened.length === troubled.length && (await fetchText(`https://${source.host}/`, "text/html"))?.status === 200) {
     finished.push(...left);
     pending = 0;
   }
