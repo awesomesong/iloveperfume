@@ -258,7 +258,7 @@ const TROUBLED_SPARE = 5;
 /**
  * 기존 향수 채우기용 — 기준선에 기록만 해 둔 상품 주소(처음 본 날을 모르는 것)를 limit개까지 열어 본다.
  * 아직 열어 보지 않은 주소와, 향수로 확인했지만 판정을 끝내지 못한 주소(앞선 실행이 중간에 실패한 경우)가 대상이다.
- * 이미 판정한 상품의 다른 용량 주소(urlStem이 같은 것)는 열지 않고 끝낸다.
+ * 이미 판정한 상품의 다른 용량 주소(urlStem이 같은 것)는 열지 않고 끝낸다. 대표 주소를 이번에 열지 못했으면 함께 남겨 둔다.
  * opened는 이번에 연 페이지 수, pending은 열지 못하고 남은 주소 수 — 0이면 이 사이트는 더 열 것이 없다.
  */
 export async function collectSitemapBacklog(
@@ -272,29 +272,36 @@ export async function collectSitemapBacklog(
   const judgedStems = new Set(baseline.filter((entry) => entry.perfume !== null && !unsaved.has(entry.url)).map((entry) => urlStem(entry.url)));
 
   const queue: SeenUrl[] = [];
-  const marked: SeenChanges["marked"] = [];
+  /** 대표 주소가 따로 있는 다른 용량 주소 */
+  const siblings: SeenUrl[] = [];
   const waiting = baseline
     .filter((entry) => entry.perfume === null || unsaved.has(entry.url))
     .sort((a, b) => perfumeUrlScore(b.url) - perfumeUrlScore(a.url) || a.url.localeCompare(b.url));
   for (const entry of waiting) {
     if (queue.length >= limit + TROUBLED_SPARE) break; // 뒤의 주소는 다음 묶음에서 본다
     const stem = urlStem(entry.url);
-    if (judgedStems.has(stem)) marked.push({ url: entry.url, perfume: false });
+    if (judgedStems.has(stem)) siblings.push(entry);
     else {
       judgedStems.add(stem);
       queue.push(entry);
     }
   }
 
-  const skipped = marked.length;
   const { collected, changed, opened, troubled } = await openPages(source, queue, deadline, limit);
-  marked.push(...changed.map(({ url, perfume }) => ({ url, perfume: perfume === true })));
-  let pending = waiting.length - skipped - opened;
+  const unopened = [...troubled, ...queue.slice(opened + troubled.length)];
+  const unopenedStems = new Set(unopened.map((entry) => urlStem(entry.url)));
+  const finished = siblings.filter((entry) => !unopenedStems.has(urlStem(entry.url)));
+  let pending = waiting.length - opened - finished.length;
   // 사이트는 열리는데 남은 상품만 오류면 그 상품의 문제다 — 끝낸 것으로 적지 않으면 이 사이트의 채우기가 영영 끝나지 않는다
-  if (troubled.length > 0 && troubled.length === pending && (await fetchText(`https://${source.host}/`, "text/html"))?.status === 200) {
-    marked.push(...troubled.map(({ url }) => ({ url, perfume: false })));
+  const left = [...troubled, ...siblings.filter((entry) => !finished.includes(entry))];
+  if (troubled.length > 0 && unopened.length === troubled.length && left.length === pending && (await fetchText(`https://${source.host}/`, "text/html"))?.status === 200) {
+    finished.push(...left);
     pending = 0;
   }
+  const marked: SeenChanges["marked"] = [
+    ...finished.map(({ url }) => ({ url, perfume: false })),
+    ...changed.map(({ url, perfume }) => ({ url, perfume: perfume === true })),
+  ];
   await store.save(source.id, { added: [], marked, baseline: false });
   return { collected, opened, pending };
 }

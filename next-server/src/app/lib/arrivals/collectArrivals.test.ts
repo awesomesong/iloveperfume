@@ -63,6 +63,41 @@ describe("사이트맵 상품 페이지의 일시 오류", () => {
   });
 });
 
+describe("용량만 다른 상품", () => {
+  const entry = (name: string): SeenUrl => ({ url: `https://shop.example.com/products/${name}`, perfume: null, firstSeenAt: new Date(0) });
+  const run = async (names: string[]) => {
+    let marked: SeenChanges["marked"] = [];
+    const store: SeenStore = { load: async () => names.map(entry), unsaved: async () => new Set(), save: async (_, changes) => void (marked = changes.marked) };
+    const { pending } = await collectSitemapBacklog(source, store, 1, later());
+    return { marked: marked.map(({ url }) => url.split("/").pop()), pending };
+  };
+
+  it("대표 상품을 아직 열지 않았으면 나머지 용량도 끝낸 것으로 기록하지 않는다", async () => {
+    statusOf = () => 404;
+
+    expect(await run(["amber-parfum", "rose-parfum-50ml", "rose-parfum-100ml"])).toEqual({ marked: ["amber-parfum"], pending: 2 });
+  });
+
+  it("대표 상품만 계속 오류면 나머지 용량까지 끝낸 것으로 기록한다", async () => {
+    statusOf = (u) => (u.includes("rose") ? 500 : 200);
+
+    const { marked, pending } = await run(["rose-parfum-50ml", "rose-parfum-100ml"]);
+
+    expect(marked).toHaveLength(2);
+    expect(pending).toBe(0);
+  });
+
+  it("대표 상품을 열어 판정했으면 나머지 용량은 열지 않고 끝낸다", async () => {
+    statusOf = () => 404;
+
+    const { marked, pending } = await run(["rose-parfum-50ml", "rose-parfum-100ml"]);
+
+    expect(marked).toHaveLength(2);
+    expect(pending).toBe(0);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("짧은 소개문 보충", () => {
   const candidate = (host: string) => ({ officialUrl: `https://${host}/p`, bodyText: "", images: [] as string[] }) as unknown as ArrivalCandidate;
 
