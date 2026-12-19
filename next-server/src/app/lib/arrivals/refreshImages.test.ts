@@ -37,6 +37,7 @@ const stored = (images: string[]) =>
 const saved = () => db.fragrance.updateMany.mock.calls.map(([arg]) => arg.data.images);
 
 beforeEach(() => {
+  vi.stubEnv("CLOUDINARY_CLOUD_NAME", "x");
   statusOf = {};
   vi.mocked(revalidatePath).mockReset();
   db.fragrance.findMany.mockReset();
@@ -81,6 +82,34 @@ describe("수집 향수 사진 주소 살리기", () => {
     stored([ADMIN, OLD]);
     await refreshImages([raw([NEW])], { deadline: later() });
     expect(saved()).toEqual([[ADMIN, NEW]]);
+  });
+
+  it("브랜드도 Cloudinary를 쓰거나 사진 서버를 옮겨도, 우리 계정에 올린 사진만 남긴다", async () => {
+    const brandOld = "https://res.cloudinary.com/brand/old.png";
+    const brandNew = "https://res.cloudinary.com/brand/new.png";
+    statusOf = { [brandOld]: 404 };
+    stored([ADMIN, brandOld]);
+    await refreshImages([raw([brandNew])], { deadline: later() });
+    expect(saved()).toEqual([[ADMIN, brandNew]]);
+
+    db.fragrance.updateMany.mockClear();
+    statusOf = { [OLD]: 404 };
+    stored([OLD, "https://cdn.example.com/old-2.png"]);
+    await refreshImages([raw([brandNew])], { deadline: later() });
+    expect(saved()).toEqual([[brandNew]]);
+  });
+
+  it("사진을 확인하다 시간이 다 되면 새 사진까지 확인하지 않고 멈춘다", async () => {
+    stored([OLD]);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((_url: string, init: RequestInit) => new Promise((_, reject) => init.signal!.addEventListener("abort", () => reject(new Error("timeout"))))),
+    );
+    const startedAt = Date.now();
+
+    await refreshImages([raw([NEW])], { deadline: startedAt + 200 });
+
+    expect(Date.now() - startedAt).toBeLessThan(1_000);
   });
 
   it.each([404, 403, "timeout"] as const)("새 사진이 열리지 않으면(%s) 바꾸지 않는다", async (status) => {

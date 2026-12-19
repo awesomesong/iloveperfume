@@ -51,13 +51,12 @@ export async function refreshImages(
       while (queue.length > 0 && !isPast(deadline)) {
         const { id, slug, images: before, latest } = queue.shift()!;
         checked += 1;
-        const current = await Promise.all(before.map(imageStatus));
+        const current = await Promise.all(before.map((url) => imageStatus(url, deadline)));
         if (before.length > 0 && !current.includes("gone")) continue;
-        if ((await Promise.all(latest.map(imageStatus))).some((status) => status !== "ok")) continue;
+        if ((await Promise.all(latest.map((url) => imageStatus(url, deadline)))).some((status) => status !== "ok")) continue;
 
-        // 브랜드 사진과 다른 곳에 있는 사진은 관리자가 올린 것이다 — 지워지지 않았으면 남긴다
-        const brandHosts = new Set(latest.map(hostOf));
-        const own = before.filter((url, i) => current[i] !== "gone" && !brandHosts.has(hostOf(url)));
+        // 관리자가 올린 사진은 지워지지 않았으면 남긴다
+        const own = before.filter((url, i) => current[i] !== "gone" && isUploaded(url));
         const images = [...own, ...latest].slice(0, Math.max(MAX_IMAGES, own.length));
         if (!dryRun) {
           // 확인하는 사이 관리자가 사진을 고쳤으면 덮어쓰지 않는다
@@ -73,19 +72,21 @@ export async function refreshImages(
   return { replaced, checked, unchecked: total - checked };
 }
 
-const hostOf = (url: string) => (URL.canParse(url) ? new URL(url).host : url);
+/** 향수 수정 화면에서 올린 사진인지 — 우리 Cloudinary 계정 주소다 (브랜드도 Cloudinary를 쓸 수 있어 계정 이름까지 본다) */
+const isUploaded = (url: string) => url.includes(`//res.cloudinary.com/${process.env.CLOUDINARY_CLOUD_NAME}/`);
 
 /**
  * 사진이 열리는지 — 본문은 받지 않고 상태 코드와 형식만 본다. 403·시간 초과는 지워졌다고 볼 수 없어 unknown이다.
  * HEAD는 쓰지 않는다: 일부 뉴스 사이트(cdn.slist.kr 등)는 HEAD에 404, GET에 200을 준다.
  */
-async function imageStatus(url: string): Promise<ImageStatus> {
+async function imageStatus(url: string, deadline: number): Promise<ImageStatus> {
+  if (isPast(deadline)) return "unknown";
   try {
     const res = await fetch(url, {
       headers: { "User-Agent": DESKTOP_USER_AGENT },
       redirect: "follow",
       cache: "no-store",
-      signal: AbortSignal.timeout(IMAGE_CHECK_TIMEOUT_MS),
+      signal: AbortSignal.timeout(Math.max(1, Math.min(IMAGE_CHECK_TIMEOUT_MS, deadline - Date.now()))),
     });
     await res.body?.cancel();
     if (res.status === 404 || res.status === 410) return "gone";

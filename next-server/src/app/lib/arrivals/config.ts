@@ -124,7 +124,7 @@ export const RETAILER_RESERVE_MS = 25_000;
 export const IMAGE_CHECK_BUDGET_MS = 5_000;
 /** 실행 시작부터 이 시간이 지났으면 사진 확인을 새로 시작하지 않는다 (크론 maxDuration 60초 안에 끝나도록) */
 export const IMAGE_CHECK_END_MS = 45_000;
-/** 사진 확인을 동시에 보내는 수 */
+/** 사진을 동시에 확인하는 향수 수 — 향수마다 사진은 최대 MAX_IMAGES장이다 */
 export const IMAGE_CHECK_CONCURRENCY = 8;
 export const IMAGE_CHECK_TIMEOUT_MS = 4_000;
 
