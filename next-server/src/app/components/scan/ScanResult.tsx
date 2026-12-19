@@ -1,8 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
-import { resolveImageSrc } from '@/src/app/lib/imageSrc';
+import FallbackNextImage from '@/src/app/components/FallbackNextImage';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { HiOutlineArrowRight, HiOutlineCamera, HiOutlinePlus } from 'react-icons/hi2';
@@ -88,8 +87,9 @@ export default function ScanResult({ data, ownership, isLoggedIn }: Props) {
           {!imgLoaded && (
             <div className="absolute inset-0 animate-pulse bg-[var(--color-accent-pale)]" />
           )}
-          <Image
+          <FallbackNextImage
             src={imageUrl}
+            cdnWidth={1200}
             alt={`${brand} ${name}`}
             fill
             sizes="(max-width: 1024px) 448px, 400px"
@@ -183,11 +183,11 @@ export default function ScanResult({ data, ownership, isLoggedIn }: Props) {
             >
               {matchedFragrance.images[0] && (
                 <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-ivory shrink-0 border border-[var(--color-card-border)]">
-                  <Image
+                  <FallbackNextImage
                     src={matchedFragrance.images[0]}
                     alt={matchedFragrance.name}
                     fill
-                    unoptimized={resolveImageSrc(matchedFragrance.images[0]).unoptimized}
+                    cdnWidth={240}
                     sizes="80px"
                     className="object-contain p-1"
                   />

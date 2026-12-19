@@ -11,7 +11,7 @@
 | 탭 | `TextTabs` | 전체 / 신제품 / 직접 등록. 탭 값이 `GET /api/fragrance?source=`로 이어진다(신제품 = `AI_AGENT`, 직접 등록 = `USER`). 신제품 탭은 수집된 향수 가운데 공식 사이트에 처음 등장한 지 60일 이내인 것만 보여준다 — 기존 향수 채우기로 들어온 예전 향수는 전체 탭에만 나온다 |
 | 그리드 | `ul.fragrance-list` | `auto-fill` 그리드. 카드 최소 폭 150px·간격 12px → 768px부터 180px·20px |
 | 카드 | `FragranceCard` (`.fragrance-list-card` + `.product-fragrance-card` + `.product-fragrance-card-layout`) — 향수 만들기 결과도 같은 카드를 쓴다 | 첫 이미지(3:4, `object-contain`) → 브랜드(`.product-fragrance-brand`) → 이름(`.product-fragrance-name`) → 신제품(`isNewArrival` — 처음 등장한 지 60일 이내인 수집 향수)만 `.meta-line` "신제품". hover는 그림자만(이동 없음), 포커스는 액센트 외곽선 |
-| 이미지 | `FallbackNextImage` | 수집된 향수는 공식 사이트 이미지를 재호스팅 없이 링크한다 — `image-hosts.json`에 없는 호스트는 `next/image` 최적화 없이 원본 주소로 그린다(`resolveImageSrc`). `next/image`로 향수 이미지를 직접 그릴 때도 `unoptimized={resolveImageSrc(src).unoptimized}`를 넘긴다 |
+| 이미지 | `FallbackNextImage` | 수집된 향수는 공식 사이트 이미지를 재호스팅 없이 링크한다 — Vercel 사진 변환은 전체로 꺼져 있고, Cloudinary·Shopify 사진만 `cdnWidth`(보이는 폭의 2~3배)로 줄여 받는다. 줄인 사진 → 원본 → 대체 그림 순서로 시도하므로 향수 이미지는 `next/image`로 직접 그리지 않는다 |
 | 스켈레톤 | `FragranceCardSkeleton` × 12 | 같은 `.fragrance-list` 그리드 안에 그린다 |
 
 상세(`FragranceDetail`)에서 수집된 향수(`source = AI_AGENT`)는:

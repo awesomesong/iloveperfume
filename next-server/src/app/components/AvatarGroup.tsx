@@ -62,7 +62,6 @@ const AvatarGroup: React.FC<AvatarGroupProps> = ({ users = [] }) => {
                 src={user.image!}
                 fill
                 sizes="2rem"
-                unoptimized={false}
                 className="object-cover"
               />
             ) : (

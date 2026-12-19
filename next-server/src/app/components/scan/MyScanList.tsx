@@ -1,5 +1,5 @@
-import Image from 'next/image';
 import Link from 'next/link';
+import FallbackNextImage from '@/src/app/components/FallbackNextImage';
 import prisma from '@/prisma/db';
 import { formatNewsTime } from '@/src/app/utils/formatNewsTime';
 
@@ -45,8 +45,9 @@ export default async function MyScanList({ userEmail }: Props) {
               <li key={scan.id}>
                 <Link href={`/scan/result/${scan.id}`} className="scan-history__link">
                   <div className="scan-history__thumb">
-                    <Image
+                    <FallbackNextImage
                       src={scan.imageUrl}
+                      cdnWidth={800}
                       alt=""
                       fill
                       sizes="(max-width: 767px) 50vw, 240px"

@@ -1,9 +1,8 @@
 import { useMemo } from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { HiChevronLeft, HiChevronRight, HiPhoto } from 'react-icons/hi2';
 import clsx from 'clsx';
-import { resolveImageSrc } from '@/src/app/lib/imageSrc';
+import FallbackNextImage from '@/src/app/components/FallbackNextImage';
 
 export type ImageSliderItem = string | { src: string; name?: string } | { url: string };
 
@@ -119,17 +118,16 @@ const ImageSlider = ({
               transition={{ type: 'spring', stiffness: 260, damping: 34 }}
             >
               {images.map((item, i) => {
-                const opt = resolveImageSrc(getImageSrc(item));
                 return (
                   <div key={i} className="w-full h-full flex-[0_0_100%] flex items-center justify-center">
-                    <Image
-                      src={opt.src}
+                    <FallbackNextImage
+                      src={getImageSrc(item)}
                       alt={alt}
                       width={1200}
                       height={1200}
                       sizes={sizes}
                       priority={i === 0}
-                      unoptimized={opt.unoptimized}
+                      cdnWidth={isCompact ? 800 : 1600}
                       className={imgClassName}
                       style={imgStyle}
                     />
@@ -145,17 +143,16 @@ const ImageSlider = ({
             transition={{ type: 'spring', stiffness: 260, damping: 34 }}
           >
             {images.map((item, i) => {
-              const opt = resolveImageSrc(getImageSrc(item));
               return (
                 <div key={i} className="w-full h-full flex-[0_0_100%] flex items-center justify-center">
-                  <Image
-                    src={opt.src}
+                  <FallbackNextImage
+                    src={getImageSrc(item)}
                     alt={alt}
                     width={1200}
                     height={1200}
                     sizes={sizes}
                     priority={i === 0}
-                    unoptimized={opt.unoptimized}
+                    cdnWidth={isCompact ? 800 : 1600}
                     className={imgClassName}
                     style={imgStyle}
                   />

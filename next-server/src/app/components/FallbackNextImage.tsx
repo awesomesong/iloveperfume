@@ -1,28 +1,36 @@
 "use client";
 
 import Image, { ImageProps } from "next/image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import clsx from "clsx";
 import { resolveImageSrc } from "@/src/app/lib/imageSrc";
 
-const FallbackNextImage = ({
-  src,
-  alt,
-  ...props
-}: { src: string; alt: string } & ImageProps) => {
-  const opt = resolveImageSrc(src);
-  const [imgSrc, setImgSrc] = useState(opt.src);
+const FALLBACK_SRC = "/image/error_404.png";
 
-  useEffect(() => {
-    setImgSrc(resolveImageSrc(src).src);
-  }, [src]);
+type Props = Omit<ImageProps, "src" | "unoptimized"> & {
+  src: string;
+  /** 사진 서버에 요청할 폭(px). 화면에 보이는 폭의 2~3배. 안 주면 원본 크기 */
+  cdnWidth?: number;
+};
+
+/** 바깥에서 온 사진은 모두 이걸로 그린다. 줄인 사진 → 원본 → 대체 그림 순서로 시도한다 */
+const FallbackNextImage = ({ src, alt, cdnWidth, className, ...props }: Props) => {
+  const [failure, setFailure] = useState({ src, count: 0 });
+  // 사진이 바뀌면 실패 기록을 지우고 처음부터 다시 시도한다
+  if (failure.src !== src) setFailure({ src, count: 0 });
+  const failCount = failure.src === src ? failure.count : 0;
+
+  const candidates = [...new Set([resolveImageSrc(src, cdnWidth), src, FALLBACK_SRC])];
+  const current = candidates[Math.min(failCount, candidates.length - 1)];
 
   return (
     <Image
       {...props}
-      src={imgSrc}
+      src={current}
       alt={alt}
-      unoptimized={opt.unoptimized}
-      onError={() => setImgSrc("/image/error_404.png")}
+      // 대체 그림은 64px짜리라 늘리면 흐려진다
+      className={clsx(className, current === FALLBACK_SRC && "!object-scale-down")}
+      onError={() => setFailure({ src, count: failCount + 1 })}
     />
   );
 };

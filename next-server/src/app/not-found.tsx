@@ -21,7 +21,7 @@ export default function NotFound() {
 
           <div className="relative w-full aspect-square sm:w-[320px] sm:h-[320px] sm:aspect-auto">
             <Image
-              src="/image/404_not_found.png"
+              src="/image/404_not_found.webp"
               alt=""
               fill
               sizes="(max-width: 640px) 100vw, 320px"

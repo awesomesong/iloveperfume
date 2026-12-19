@@ -849,7 +849,7 @@ export default function GuideContent({
               <ResponsivePreview
                 openZoom={openZoom}
                 desktop={{
-                  src: '/image/notice/main/main_web.png',
+                  src: '/image/notice/main/main_web.webp',
                   alt: '데스크탑 화면 — 향수 컬렉션',
                   zoomAlt: '데스크탑 화면 — 향수 컬렉션',
                   width: 900,
@@ -858,7 +858,7 @@ export default function GuideContent({
                 }}
                 mobile={{
                   ...MOBILE_PREVIEW_DEFAULTS,
-                  src: '/image/notice/main/main_mobile.png',
+                  src: '/image/notice/main/main_mobile.webp',
                   alt: '모바일 화면 — 향수 컬렉션',
                   zoomAlt: '모바일 화면 — 향수 컬렉션',
                 }}
@@ -1058,12 +1058,12 @@ export default function GuideContent({
                   <div className="notice-preview-frame">
                     <button
                       type="button"
-                      onClick={openZoom('/image/notice/UI_Theme/dark_mode.png', '다크 모드 화면')}
+                      onClick={openZoom('/image/notice/UI_Theme/dark_mode.webp', '다크 모드 화면')}
                       className="notice-preview-btn"
                       aria-label="다크 모드 화면 확대 보기"
                     >
                       <Image
-                        src="/image/notice/UI_Theme/dark_mode.png"
+                        src="/image/notice/UI_Theme/dark_mode.webp"
                         alt="다크 모드 화면 — 해 모양 아이콘 클릭 시 라이트 모드로 전환"
                         width={900}
                         height={600}
@@ -1081,12 +1081,12 @@ export default function GuideContent({
                   <div className="notice-preview-frame">
                     <button
                       type="button"
-                      onClick={openZoom('/image/notice/UI_Theme/light_mode.png', '라이트 모드 화면')}
+                      onClick={openZoom('/image/notice/UI_Theme/light_mode.webp', '라이트 모드 화면')}
                       className="notice-preview-btn"
                       aria-label="라이트 모드 화면 확대 보기"
                     >
                       <Image
-                        src="/image/notice/UI_Theme/light_mode.png"
+                        src="/image/notice/UI_Theme/light_mode.webp"
                         alt="라이트 모드 화면 — 달 모양 아이콘 클릭 시 다크 모드로 전환"
                         width={900}
                         height={600}

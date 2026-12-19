@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { resolveImageSrc } from '@/src/app/lib/imageSrc';
+import FallbackNextImage from '@/src/app/components/FallbackNextImage';
 import { HiOutlineArrowTopRightOnSquare } from 'react-icons/hi2';
 import { buildNaverSearchUrl } from '@/src/app/lib/scan/naverShopping';
 
@@ -80,11 +79,11 @@ export default function SimilarGallery({ scanId }: Props) {
                 >
                   <div className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-[var(--color-card-bg)] dark:bg-[var(--color-ivory-soft)] border border-[var(--color-card-border)] dark:border-accent-border group-hover:border-accent transition-colors">
                     {item.images[0] ? (
-                      <Image
+                      <FallbackNextImage
                         src={item.images[0]}
                         alt={`${item.brand} ${item.name}`}
                         fill
-                        unoptimized={resolveImageSrc(item.images[0]).unoptimized}
+                        cdnWidth={600}
                         sizes="(max-width: 768px) 33vw, 200px"
                         className="object-contain p-3 transition-transform duration-300 group-hover:scale-[1.03]"
                       />
