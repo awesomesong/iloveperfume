@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   describe: vi.fn(),
   save: vi.fn(),
   record: vi.fn(),
+  cronRun: vi.fn(),
   urls: [] as string[],
   failedOnce: new Set<string>(),
 }));
@@ -27,7 +28,7 @@ vi.mock("./siteData", async (original) => ({
   fetchText: async () => ({ status: 200, text: "", contentType: "text/html" }),
   parseProductPage: (url: string) => ({ url, name: `Dior ${url.split("/").pop()} 오 드 퍼퓸`, brand: "DIOR", category: "", images: ["https://img.com/a.jpg"] }),
 }));
-vi.mock("@/prisma/db", () => ({ default: {} }));
+vi.mock("@/prisma/db", () => ({ default: { cronRun: { create: mocks.cronRun } } }));
 
 import { runRetailerFill } from "./retailerArrivals";
 import type { ArrivalCandidate } from "./types";
@@ -56,6 +57,15 @@ describe("판매처 크론", () => {
     expect(mocks.search.mock.calls[0][0].timeoutMs).toBeLessThanOrEqual(35_000);
     expect(result.saved).toBe(2);
     expect(outcomes()).toEqual([[url(1), true], [url(2), true]]);
+  });
+
+  it("등록하지 못한 이유와 검색 수를 실행 결과로 남긴다", async () => {
+    mocks.search.mockResolvedValue({ text: JSON.stringify({ found: false }), sourceUrls: [] });
+
+    await runRetailerFill({ deadline: cronDeadline() });
+
+    const [{ data }] = mocks.cronRun.mock.calls[0];
+    expect(data).toMatchObject({ job: "retailer", ok: true, summary: { saved: 0, searched: 2, skipped: { officialPageNotFound: 2 } } });
   });
 
   it("한꺼번에 채울 때(pages 지정)는 그 수만큼 검색할 수 있다", async () => {

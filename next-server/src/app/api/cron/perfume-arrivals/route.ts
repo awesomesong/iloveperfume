@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isCronAuthorized } from "@/src/app/lib/cronAuth";
+import { recordCronFailure } from "@/src/app/lib/cronRun";
 import { runBackfill } from "@/src/app/lib/arrivals/backfill";
 import { maintainSources, type MaintenanceStep } from "@/src/app/lib/arrivals/maintainSources";
 import { runRetailerFill } from "@/src/app/lib/arrivals/retailerArrivals";
@@ -65,6 +66,9 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(result, { status: 200 });
   } catch (e) {
     console.error("[cron/perfume-arrivals] error:", e);
+    // 수집 대상 관리(maintain)는 손으로만 돌려 응답에서 바로 보인다
+    const backfill = params.get("backfill");
+    if (!step) await recordCronFailure(backfill === "retailer" ? "retailer" : backfill === "1" ? "backfill" : "arrivals", e, dryRun);
     return NextResponse.json({ message: "향수 신제품 수집 중 오류가 발생했습니다." }, { status: 500 });
   }
 }

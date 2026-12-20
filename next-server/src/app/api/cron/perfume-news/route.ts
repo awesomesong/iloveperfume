@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isCronAuthorized } from "@/src/app/lib/cronAuth";
+import { recordCronFailure } from "@/src/app/lib/cronRun";
 import { runNewsPipeline } from "@/src/app/lib/news/runPipeline";
 
 export const runtime = "nodejs";
@@ -35,6 +36,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(result, { status: 200 });
   } catch (e) {
     console.error("[cron/perfume-news] error:", e);
+    await recordCronFailure("news", e, dryRun);
     return NextResponse.json({ message: "향수 뉴스 수집 중 오류가 발생했습니다." }, { status: 500 });
   }
 }

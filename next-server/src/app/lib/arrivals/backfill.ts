@@ -1,3 +1,4 @@
+import { recordCronRun } from "@/src/app/lib/cronRun";
 import { BACKFILL_BATCH_BUDGET_MS, BACKFILL_BATCH_SIZE, BACKFILL_BRANDS_PER_RUN, BACKFILL_PAGES_BUDGET_MS } from "./config";
 import { collectShopify, collectSitemapBacklog, fillThinBodies, type SeenStore } from "./collectArrivals";
 import { describeArrivals } from "./describeArrivals";
@@ -152,6 +153,6 @@ export async function runBackfill({ limit = BACKFILL_BATCH_SIZE, deadline, dryRu
   }
 
   result.durationMs = Date.now() - startedAt;
-  console.log("[arrivals] backfill run", JSON.stringify({ ...result, preview: undefined, dryRun }));
+  await recordCronRun("backfill", { ...result, preview: undefined, dryRun });
   return result;
 }
