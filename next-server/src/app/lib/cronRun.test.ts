@@ -45,6 +45,32 @@ describe("크론 결과 기록", () => {
     await expect(recordCronRun("news", { published: 1 })).resolves.toBeUndefined();
   });
 
+  it("DB가 응답하지 않으면 3초만 기다리고 크론을 끝낸다", async () => {
+    vi.useFakeTimers();
+    mocks.create.mockReturnValue(new Promise(() => {}));
+    const done = vi.fn();
+
+    void recordCronRun("arrivals", { saved: 3 }).then(done);
+    await vi.advanceTimersByTimeAsync(3_000);
+    vi.useRealTimers();
+
+    expect(done).toHaveBeenCalledOnce();
+  });
+
+  it("오류 글에 섞인 API 키와 DB 비밀번호는 가리고, 상품 주소는 그대로 둔다", async () => {
+    const url = "https://shop.com/products/musk-amber-eau-de-parfum-100ml";
+    await recordCronRun("arrivals", {
+      maintenance: { error: "401 Incorrect API key provided: sk-proj-abcd1234****************wxyz." },
+      images: { error: "connect postgresql://postgres.abc:p4ssw0rd@db.host:5432/postgres" },
+      rejected: [{ officialUrl: url }],
+    });
+
+    const saved = JSON.stringify(mocks.create.mock.calls[0][0]);
+    expect(saved).not.toMatch(/abcd1234|wxyz|p4ssw0rd/);
+    expect(saved).toContain(url);
+    expect(vi.mocked(console.log).mock.calls.flat().join(" ")).not.toMatch(/abcd1234|wxyz|p4ssw0rd/);
+  });
+
   it("판매처 크론이 오류로 끝나면 실패와 이유를 남긴다", async () => {
     mocks.retailer.mockRejectedValue(new Error("OPENAI_API_KEY missing"));
 
