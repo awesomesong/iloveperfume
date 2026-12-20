@@ -1,4 +1,5 @@
 import prisma from "@/prisma/db";
+import { recordCronRun } from "@/src/app/lib/cronRun";
 import { buildQueries, collectNews } from "./collectNews";
 import { DUPLICATE_LOOKBACK_DAYS } from "./config";
 import { filterCandidates } from "./filterCandidates";
@@ -70,8 +71,8 @@ export async function runNewsPipeline(
     durationMs: Date.now() - startedAt,
   };
 
-  // 실행 기록 — "오늘 왜 안 올라왔는지"를 Vercel 로그에서 추적할 수 있게 남긴다
-  console.log("[news] pipeline run", JSON.stringify({ ...result, dryRun: !!options.dryRun }));
+  // 실행 기록 — "오늘 왜 안 올라왔는지"를 추적할 수 있게 남긴다
+  await recordCronRun("news", { ...result, dryRun: !!options.dryRun });
 
   return options.dryRun ? { ...result, preview: selected } : result;
 }

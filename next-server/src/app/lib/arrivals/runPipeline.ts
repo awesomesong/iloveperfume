@@ -1,3 +1,4 @@
+import { recordCronRun } from "@/src/app/lib/cronRun";
 import { COLLECT_BUDGET_MS, IMAGE_CHECK_BUDGET_MS, IMAGE_CHECK_END_MS, MAINTENANCE_BUDGET_MS, MAINTENANCE_START_LIMIT_MS, PIPELINE_LLM_END_MS, THIN_BODY_BUDGET_MS } from "./config";
 import { collectArrivals, fillThinBodies } from "./collectArrivals";
 import { excludeExisting, filterByRules, pickForRun } from "./filterArrivals";
@@ -94,23 +95,20 @@ export async function runArrivalsPipeline(
     durationMs: Date.now() - startedAt,
   };
 
-  // 실행 기록 — "왜 안 올라왔는지"를 Vercel 로그에서 단계별 탈락 수로 추적할 수 있게 남긴다
-  console.log(
-    "[arrivals] pipeline run",
-    JSON.stringify({
-      ...result,
-      dryRun: !!options.dryRun,
-      failed: failed.map(({ source, reason }) => ({ host: source.host, reason })),
-      droppedByRules: rules.dropped,
-      mergedVariants: rules.mergedVariants,
-      droppedExisting: rules.kept.length - fresh.length,
-      deferredToNextRun: fresh.length - (candidates.length - news.candidates.length),
-      news: { ...news.stats, unreadable: news.handled.length, described: fromNews.toSave.length },
-      rejectedByValidation: rejected,
-      images,
-      maintenance,
-    }),
-  );
+  // 실행 기록 — "왜 안 올라왔는지"를 단계별 탈락 수로 추적할 수 있게 남긴다
+  await recordCronRun("arrivals", {
+    ...result,
+    dryRun: !!options.dryRun,
+    failed: failed.map(({ source, reason }) => ({ host: source.host, reason })),
+    droppedByRules: rules.dropped,
+    mergedVariants: rules.mergedVariants,
+    droppedExisting: rules.kept.length - fresh.length,
+    deferredToNextRun: fresh.length - (candidates.length - news.candidates.length),
+    news: { ...news.stats, unreadable: news.handled.length, described: fromNews.toSave.length },
+    rejectedByValidation: rejected,
+    images,
+    maintenance,
+  });
 
   return options.dryRun ? { ...result, preview: described } : result;
 }

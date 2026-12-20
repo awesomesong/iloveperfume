@@ -1,3 +1,4 @@
+import { recordCronRun } from "@/src/app/lib/cronRun";
 import { openaiKey } from "@/src/app/lib/ai/openaiKey";
 import {
   BACKFILL_BATCH_SIZE,
@@ -196,7 +197,9 @@ export async function runRetailerFill({ pages: requestedPages, deadline, dryRun 
       const product = fetched.status === 200 ? parseProductPage(url, fetched.text) : null;
       const brand = product ? brandByName.get(toKey(product.brand)) : undefined;
       if (!product || !brand) continue;
-      if (!looksLikePerfume(product.name, product.category) || product.images.length === 0) {
+      const isPerfume = looksLikePerfume(product.name, product.category);
+      if (!isPerfume || product.images.length === 0) {
+        skip(isPerfume ? "noImage" : "notPerfume");
         finish(brand, url, false);
         continue;
       }
@@ -238,6 +241,6 @@ export async function runRetailerFill({ pages: requestedPages, deadline, dryRun 
   if (!dryRun) await recordArticles(outcomes);
 
   result.durationMs = Date.now() - startedAt;
-  console.log("[arrivals] retailer fill", JSON.stringify({ ...result, preview: undefined, dryRun }));
+  await recordCronRun("retailer", { ...result, preview: undefined, dryRun });
   return result;
 }

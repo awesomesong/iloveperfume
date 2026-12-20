@@ -41,7 +41,7 @@ LLM이 쓰는 것은 이름 표기(제목과 대조)와 소개문뿐이다. 노�
 
 사람 검수 단계는 없다. 2·5번을 통과하지 못한 제품은 저장하지 않고 버린다(검토 대기 상태도 없다).
 버린 제품은 DB에 남지 않으므로, 신제품 기간 안에는 다음 실행에서 다시 평가된다(사이트맵 방식은 `SITEMAP_RETRY_DAYS` = 7일 동안만 다시 읽는다).
-단계별 탈락 수와 5번의 탈락 사유는 실행마다 `[arrivals] pipeline run` 로그에 남는다.
+단계별 탈락 수와 5번의 탈락 사유는 실행마다 `[arrivals] pipeline run` 로그와 DB `CronRun`에 남는다.
 
 잘못 올라온 향수는 관리자가 삭제한다. 삭제된 수집분의 `officialUrl`이 `FragranceBlockedUrl`에 기록되어 있으면 3번에서 걸러져 다시 수집되지 않는다(기록은 `DELETE /api/fragrance/[id]`가 맡는다).
 제품은 맞고 내용만 틀린 경우에는 삭제하지 말고 수정한다(`officialUrl`이 남아 있어 다시 수집되지 않는다).
@@ -312,8 +312,23 @@ curl -H "Authorization: Bearer $CRON_SECRET" "http://localhost:3001/api/cron/per
 - 판매량·판매 순위를 쓰지 않는 이유: 받아 올 곳이 없다. 네이버 쇼핑 검색 API는 종료됐고(ADR-0003), 데이터랩은 브랜드 목록을 주지 않으며, 올리브영·SSG·롯데온·더현대·무신사·11번가 등은 robots.txt로 자동 수집을 금지한다. 컬리·29CM은 읽을 수 있지만 일반 쇼핑몰이라 향수 비율이 너무 낮다.
 - 한계: 한글 표기가 일반 단어인 브랜드는 많게 나온다("메모"). 한글 표기가 길거나 드문 표기로 등록된 브랜드는 적게 나온다(구찌가 "구찌 알케미스트 가든"으로 등록돼 기준 미만). 표기는 `ArrivalSource.aliases`의 첫 한글 표기를 쓴다.
 
+## 실행 결과 보기 (`CronRun`)
+
+Vercel Hobby는 로그를 1시간만 보관하므로, 크론은 끝날 때마다 결과를 DB `CronRun`에 한 줄 남긴다(`src/app/lib/cronRun.ts`, 뉴스 크론도 같다).
+
+- `job`: `news`(소식), `arrivals`(신제품), `backfill`(기존 향수 채우기), `retailer`(판매처)
+- `ok`: `false`면 오류로 끝났고 이유는 `summary.error`에 있다.
+- `summary`: 로그에 찍는 내용과 같다 — 걸린 시간(`durationMs`), 저장 수, 탈락 이유. 판매처는 유료 검색 수(`searched`)와 등록하지 않은 이유(`skipped`)도 있다.
+- 크론이 돌 시각이 지났는데 줄이 없으면, 실행되지 않았거나 시간 제한에 걸려 강제 종료됐거나 DB에 쓰지 못한 것이다.
+- 시험 실행(`dryRun=1`)과 수집 대상 관리(`maintain`)는 남기지 않는다.
+
+```sql
+SELECT "job", "ok", "createdAt", "summary" FROM "CronRun" ORDER BY "createdAt" DESC LIMIT 8;
+```
+
 ## DB 마이그레이션
 
+- `20261221000000_cron_run` — `CronRun` 테이블 추가. 기존 데이터는 바꾸지 않는다. 적용하지 않고 배포해도 크론은 그대로 돌고, 결과만 DB에 남지 않는다.
 - `20261219000000_fragrance_broken_images` — `Fragrance.brokenImages` 추가(기본값 빈 배열). 기존 데이터는 바꾸지 않는다. 적용하지 않고 배포하면 향수 조회가 모두 실패한다.
 - `20261126000000_arrival_awareness` — `ArrivalSource.awareness`, `awarenessAt` 추가. 적용 뒤 `?maintain=measure&limit=100`을 한 번 돌려야 수집이 다시 시작된다(재지 않은 브랜드는 수집하지 않으므로).
 
@@ -337,7 +352,7 @@ npx prisma generate
 - 이미지는 재호스팅하지 않고 공식 사이트의 이미지 주소를 그대로 링크한다. Vercel 사진 변환은 쓰지 않고, Shopify 사진은 주소의 `width`로 줄여 받는다(`src/app/lib/imageSrc.ts`).
   - 브랜드가 사진을 다시 올리면 옛 파일이 지워져 404가 난다(2026-12 톰포드: 파일 이름 끝의 무작위 문자열이 바뀜). 크론이 매번 `refreshImages`로 확인해, 이번 수집에서 같은 향수를 읽었으면 열리는 새 사진으로 바꾸고, 아니면 안 열리는(404·410) 사진만 뺀다. 관리자가 올린 사진은 늘 남긴다.
   - 뺀 주소는 지우지 않고 `brokenImages`에 둔다. 몇 시간 뒤 다시 열리는 일이 있어서다(톰포드 9개, 2026-12-19). 열리면 되돌린다. 403·시간 초과는 지워졌다고 볼 수 없어 빼지 않는다.
-  - 열리는 사진이 하나도 없으면 향수를 숨긴다(`PUBLISHED_FRAGRANCE`: 목록·상세·추천·스캔 매칭·사이트맵). 리뷰는 남고, 사진이 다시 열리거나 관리자가 `/perfume/<slug>/edit`에서 사진을 올리면 다시 보인다. 숨긴 향수는 `[arrivals] pipeline run` 로그의 `images.hidden`에 남는다.
+  - 열리는 사진이 하나도 없으면 향수를 숨긴다(`PUBLISHED_FRAGRANCE`: 목록·상세·추천·스캔 매칭·사이트맵). 리뷰는 남고, 사진이 다시 열리거나 관리자가 `/perfume/<slug>/edit`에서 사진을 올리면 다시 보인다. 숨긴 향수는 `CronRun`(job = `arrivals`)의 `summary.images.hidden`에 남는다.
   - 새 향수는 LLM에 넘기기 전에 사진을 확인해(`keepOpenImages`) 열리는 사진만 저장하고, 하나도 없으면 등록하지 않는다(`imageNotOpen`). 시간 초과·서버 오류 때문이면 다음 실행에서 다시 본다(`imageUnchecked`).
   - Salesforce 쇼핑몰(로에베)은 구조화 데이터에 외부 접근이 막힌 내부 서버 주소와 가로로 자르는 옵션(`sh`)을 적는다. 저장할 때 `toImageUrls`가 공식 사이트 주소로 바꾸고 `sh`를 뺀다.
 - 상세 화면이 `description`·`notes`를 HTML로 렌더링하므로, 검증 단계에서 태그와 꺾쇠(`<`, `>`)를 모두 제거한다. 외부 데이터에서 온 글을 이 단계를 거치지 않고 저장하면 안 된다.

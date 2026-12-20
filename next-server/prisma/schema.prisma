@@ -371,3 +371,18 @@ model ScanResult {
   @@index([userEmail])
   @@index([createdAt(sort: Desc)])
 }
+
+// 크론 실행 결과 — Vercel 로그가 1시간만 남아 DB에 둔다. 시간 제한(강제 종료)에 걸린 실행은 줄이 없다
+model CronRun {
+  id        String   @id @default(cuid())
+  // news, arrivals, backfill, retailer (src/app/lib/cronRun.ts)
+  job       String
+  // false면 오류로 끝남 — summary.error에 이유
+  ok        Boolean
+  // 걸린 시간, 저장 수, 탈락 이유 등 — 크론마다 내용이 다르다
+  summary   Json
+  // 실행이 끝난 시각
+  createdAt DateTime @default(now())
+
+  @@index([createdAt(sort: Desc)])
+}
