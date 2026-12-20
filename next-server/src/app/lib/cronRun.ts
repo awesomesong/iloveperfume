@@ -41,4 +41,4 @@ export async function recordCronRun(job: CronJob, summary: { dryRun?: boolean } 
 
 /** 오류로 끝난 실행을 남긴다 */
 export const recordCronFailure = (job: CronJob, e: unknown, dryRun: boolean): Promise<void> =>
-  recordCronRun(job, { error: (e instanceof Error ? e.message : String(e)).slice(0, 500), ...(dryRun && { dryRun }) }, false);
+  recordCronRun(job, { error: redact(e instanceof Error ? e.message : String(e)).slice(0, 500), ...(dryRun && { dryRun }) }, false);

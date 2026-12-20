@@ -80,6 +80,14 @@ describe("크론 결과 기록", () => {
     expect(mocks.create).toHaveBeenCalledExactlyOnceWith({ data: { job: "retailer", ok: false, summary: { error: "OPENAI_API_KEY missing" } } });
   });
 
+  it("긴 오류 글이 비밀번호 중간에서 잘려도 비밀번호를 남기지 않는다", async () => {
+    mocks.news.mockRejectedValue(new Error(`${"x".repeat(470)} postgresql://user:p4ssw0rd-long-enough@db.host/postgres`));
+
+    await newsCron(request("/api/cron/perfume-news"));
+
+    expect(JSON.stringify(mocks.create.mock.calls[0][0])).not.toContain("p4ss");
+  });
+
   it("뉴스 크론이 오류로 끝나면 실패와 이유를 남기고, 시험 실행이면 남기지 않는다", async () => {
     mocks.news.mockRejectedValue(new Error("naver down"));
 
